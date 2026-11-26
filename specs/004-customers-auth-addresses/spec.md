@@ -8,6 +8,13 @@
 
 **Input**: User description: "Spec 004: Cadastro, login, recuperação de senha, perfil do cliente, múltiplos endereços de entrega (CEP, validação) e controle de acesso (Cliente vs. Admin)."
 
+## Clarifications
+
+### Session 2026-11-26
+
+- Q: O checkout futuro (Spec 006) exigirá login ou permitirá visitante (*guest*)? → A: Modelo Híbrido: visitante pode finalizar informando nome, e-mail, WhatsApp (`phone`) e endereço de entrega; clientes cadastrados têm carrinho sincronizado, múltiplos endereços salvos e opt-in de marketing (`marketingOptIn`).
+- Q: Qual deve ser a política mínima de senha para cadastro e redefinição de senha dos clientes? → A: Mínimo de 8 caracteres (sem exigir maiúscula/símbolo obrigatório).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cadastro, Login e Mesclagem Automática de Carrinho (Priority: P1)
@@ -66,10 +73,10 @@ O sistema distingue usuários com papel `CUSTOMER` e `ADMIN`, bloqueando no serv
 
 ### Functional Requirements
 
-- **FR-001**: O sistema MUST permitir cadastro de novos clientes com `name`, `email` único (normalizado em minúsculas), `password` armazenada exclusivamente via hash criptográfico seguro e `role` padrão `CUSTOMER`.
+- **FR-001**: O sistema MUST permitir cadastro de novos clientes com `name`, `email` único (normalizado em minúsculas), `password` (mínimo de 8 caracteres) armazenada exclusivamente via hash criptográfico seguro, `phone` (WhatsApp) opcional, `marketingOptIn` (booleano, padrão `false`) e `role` padrão `CUSTOMER`.
 - **FR-002**: O sistema MUST autenticar usuários por e-mail e senha, emitindo sessão autenticada via cookie HTTP-only assinado e fornecendo endpoint/ação de logout.
 - **FR-003**: No login ou cadastro, o sistema MUST invocar a mesclagem do carrinho anônimo (Spec 003) para o `customerId` autenticado sem bloquear a autenticação caso não haja carrinho anônimo.
-- **FR-004**: O sistema MUST permitir ao cliente autenticado consultar e atualizar seu perfil (`name`, `phone` opcional) e gerenciar múltiplos endereços de entrega (`label`, `recipientName`, `postalCode`, `street`, `number`, `complement`, `neighborhood`, `city`, `state`, `isDefault`).
+- **FR-004**: O sistema MUST permitir ao cliente autenticado consultar e atualizar seu perfil (`name`, `phone`/WhatsApp, `marketingOptIn`) e gerenciar múltiplos endereços de entrega (`label`, `recipientName`, `postalCode`, `street`, `number`, `complement`, `neighborhood`, `city`, `state`, `isDefault`).
 - **FR-005**: O sistema MUST validar CEP (8 dígitos), UF (2 letras) e garantir que no máximo um endereço por cliente esteja marcado como `isDefault = true`.
 - **FR-006**: O sistema MUST garantir autorização no servidor (RBAC) diferenciando `CUSTOMER` e `ADMIN`, protegendo rotas privadas de conta (`401`) e rotas administrativas (`403`).
 - **FR-007**: O sistema MUST suportar solicitação e conclusão de redefinição de senha via token criptográfico temporário com expiração e uso único.
@@ -77,7 +84,7 @@ O sistema distingue usuários com papel `CUSTOMER` e `ADMIN`, bloqueando no serv
 
 ### Key Entities *(include if feature involves data)*
 
-- **User**: Conta de usuário (`id`, `name`, `email` único, `passwordHash`, `phone` opcional, `role` `CUSTOMER | ADMIN`, `createdAt`, `updatedAt`).
+- **User**: Conta de usuário (`id`, `name`, `email` único, `passwordHash`, `phone`/WhatsApp opcional, `marketingOptIn`, `role` `CUSTOMER | ADMIN`, `createdAt`, `updatedAt`).
 - **Address**: Endereço de entrega do cliente (`id`, `userId`, `label`, `recipientName`, `postalCode`, `street`, `number`, `complement`, `neighborhood`, `city`, `state`, `isDefault`).
 - **PasswordResetToken**: Token temporário de recuperação de senha (`id`, `userId`, `tokenHash` único, `expiresAt`, `usedAt` opcional).
 
