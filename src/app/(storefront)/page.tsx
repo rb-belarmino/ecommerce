@@ -1,13 +1,12 @@
 import {
-  ListAttributesUseCase,
-  ListCategoriesUseCase,
-  ListProductsUseCase,
-} from '@/modules/catalog/application/list-products.use-case';
-import { createCatalogDeps } from '@/modules/catalog/infrastructure/catalog-container';
+  getCachedAttributes,
+  getCachedCategories,
+  getCachedProductsList,
+} from '@/modules/catalog/infrastructure/cached-catalog';
 import { CatalogFilters } from './_components/catalog-filters';
 import { ProductCard } from './_components/product-card';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function StorefrontHomePage({
   searchParams,
@@ -20,15 +19,14 @@ export default async function StorefrontHomePage({
     : [];
   const page = Math.max(1, Number(sp.page ?? '1') || 1);
 
-  const { repository, availability } = createCatalogDeps();
   const [productsResult, categories, attributes] = await Promise.all([
-    new ListProductsUseCase(repository, availability).execute({
+    getCachedProductsList({
       attributeValueSlugs: selectedAttributeSlugs,
       page,
       pageSize: 12,
     }),
-    new ListCategoriesUseCase(repository).execute(),
-    new ListAttributesUseCase(repository).execute(),
+    getCachedCategories(),
+    getCachedAttributes(),
   ]);
 
   return (

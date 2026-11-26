@@ -1,11 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { GetProductBySlugUseCase } from '@/modules/catalog/application/get-product-by-slug.use-case';
 import { CatalogError } from '@/modules/catalog/domain/errors';
-import { createCatalogDeps } from '@/modules/catalog/infrastructure/catalog-container';
+import { getCachedProductBySlug } from '@/modules/catalog/infrastructure/cached-catalog';
 import { VariantSelector } from './variant-selector';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function ProductDetailPage({
   params,
@@ -13,12 +12,10 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { repository, availability } = createCatalogDeps();
-  const useCase = new GetProductBySlugUseCase(repository, availability);
 
   let product;
   try {
-    product = await useCase.execute(slug);
+    product = await getCachedProductBySlug(slug);
   } catch (error) {
     if (error instanceof CatalogError && error.code === 'NOT_FOUND') {
       notFound();

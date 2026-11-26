@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { CreateAttributeUseCase } from '@/modules/catalog/application/create-attribute.use-case';
 import { ListAttributesUseCase } from '@/modules/catalog/application/list-products.use-case';
@@ -21,6 +22,7 @@ export async function POST(request: Request) {
     const { repository } = createCatalogDeps();
     const useCase = new CreateAttributeUseCase(repository);
     const data = await useCase.execute(body);
+    revalidateTag('catalog');
     return NextResponse.json({ data }, { status: 201 });
   } catch (error) {
     return handleCatalogHttpError(error);

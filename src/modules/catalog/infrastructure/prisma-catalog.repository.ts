@@ -135,7 +135,7 @@ export class PrismaCatalogRepository implements CatalogRepositoryPort {
       };
     }
 
-    const [total, rows] = await this.prisma.$transaction([
+    const [total, rows] = await Promise.all([
       this.prisma.product.count({ where }),
       this.prisma.product.findMany({
         where,
