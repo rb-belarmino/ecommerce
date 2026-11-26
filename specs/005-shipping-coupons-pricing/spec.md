@@ -8,6 +8,13 @@
 
 **Input**: User description: "Spec 005: Cálculo de frete por CEP usando peso/dimensões das variantes com Melhor Envio e Correios desacoplados atrás de porta/agregador, e cupons de desconto (% ou fixo, validade, limite de uso, valor mínimo)."
 
+## Clarifications
+
+### Session 2026-11-26
+
+- Q: Como o agregador de frete deve exibir os resultados quando Melhor Envio e Correios retornarem serviços equivalentes (ex.: PAC e SEDEX)? → A: Deduplicar serviços idênticos exibindo apenas o de menor preço ao cliente.
+- Q: O valor mínimo (`minOrderCents`) e o cálculo do desconto do cupom devem incidir apenas sobre o subtotal dos produtos ou também sobre o frete? → A: Apenas sobre o subtotal dos produtos (`subtotalCents`), sem incidir sobre o frete.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cotar Frete Simultaneamente (Melhor Envio e Correios) (Priority: P1)
@@ -65,11 +72,11 @@ Na página `/cart`, o comprador informa o CEP para simular e selecionar uma opç
 
 ### Functional Requirements
 
-- **FR-001**: O sistema MUST definir uma porta desacoplada para provedores de frete (`ShippingProviderPort`) e um agregador (`ShippingAggregator`) capaz de consultar **Melhor Envio** e **Correios** em paralelo, normalizando todas as cotações em um formato único (`provider`, `serviceCode`, `serviceName`, `priceCents`, `deliveryDays`).
+- **FR-001**: O sistema MUST definir uma porta desacoplada para provedores de frete (`ShippingProviderPort`) e um agregador (`ShippingAggregator`) capaz de consultar **Melhor Envio** e **Correios** em paralelo, normalizando todas as cotações em um formato único (`provider`, `serviceCode`, `serviceName`, `priceCents`, `deliveryDays`) e deduplicando serviços equivalentes pelo menor preço.
 - **FR-002**: O agregador de frete MUST tolerar falhas parciais: se um provedor falhar ou estiver sem credenciais, MUST retornar as cotações dos provedores saudáveis sem quebrar a requisição.
 - **FR-003**: O cálculo de frete MUST consolidar peso total (soma de `weightGrams * quantity`) e dimensões equivalentes dos pacotes a partir dos dados das variantes (SKUs) do catálogo (Spec 001).
 - **FR-004**: O sistema MUST suportar cupons de desconto do tipo `PERCENTAGE` (percentual inteiro ou decimal em basis points) e `FIXED` (valor fixo em centavos) com regras configuráveis de `minOrderCents`, `maxUses`, `usedCount`, `startsAt`, `expiresAt` e `isActive`.
-- **FR-005**: O desconto do cupom MUST ser aplicado sobre o subtotal dos produtos e limitado a `subtotalCents` (`discountCents <= subtotalCents`).
+- **FR-005**: O desconto e a validação de valor mínimo (`minOrderCents`) do cupom MUST incidir exclusivamente sobre o subtotal dos produtos (`subtotalCents`, sem incluir o frete) e ser limitados a `subtotalCents` (`discountCents <= subtotalCents`).
 - **FR-006**: O sistema MUST expor endpoints validados para cotação de frete por CEP + itens (ou carrinho atual) e para validação/aplicação de cupom.
 - **FR-007**: A página `/cart` MUST integrar o simulador de frete por CEP (com seleção da opção desejada) e o campo de aplicação/remoção de cupom exibindo o Total Estimado.
 
