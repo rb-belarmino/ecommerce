@@ -8,6 +8,14 @@
 
 **Input**: User description: "Spec 002: Gestão de Estoque por SKU/Variante, reserva temporária no checkout, baixa atômica na confirmação, estorno em cancelamentos e histórico de movimentações."
 
+## Clarifications
+
+### Session 2026-11-26
+
+- Q: Como o sistema deve lidar com uma tentativa repetida de reserva usando o mesmo identificador de pedido/checkout (`referenceId`)? → A: Idempotente por `referenceId`: retorna a reserva ativa existente sem duplicar o bloqueio.
+- Q: Como o sistema deve garantir que reservas temporárias expiradas sejam liberadas para que não continuem bloqueando o estoque disponível? → A: Híbrida: liberação automática sob demanda nos SKUs consultados/reservados + rotina de limpeza em lote.
+- Q: Quando o saldo de estoque de um SKU muda, como a vitrine e a página do produto devem refletir essa mudança? → A: Invalidar o cache do catálogo ao cruzar disponibilidade (0 ↔ >0) e exibir aviso "Restam X unidades" na PDP quando em estoque baixo.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Consultar Disponibilidade Real por SKU e Integrar ao Catálogo (Priority: P1)
@@ -63,7 +71,7 @@ Um operador de estoque realiza entradas de mercadoria, saídas manuais ou ajuste
 - **SKU sem registro de estoque inicializado**: Se uma variante existir no catálogo mas ainda não possuir registro de estoque inicializado, seu saldo disponível padrão deve ser tratado como zero (indisponível).
 - **Idempotência de confirmação/liberação**: Confirmar ou liberar uma reserva que já foi confirmada ou liberada anteriormente não pode debitar ou creditar o saldo em duplicidade.
 - **Lote multi-SKU no mesmo pedido**: Se um checkout contiver 3 SKUs diferentes e o terceiro não possuir saldo suficiente, nenhuma reserva parcial deve permanecer aplicada (operação tudo-ou-nada).
-- **Expiração automática**: Reservas expiradas não devem continuar bloqueando o estoque disponível indefinidamente; devem ser liberadas antes de novas verificações ou por rotina de limpeza.
+- **Expiração automática**: Reservas expiradas MUST ser liberadas de forma híbrida: automaticamente sob demanda antes de consultas/reservas nos SKUs afetados e via rotina/endpoint de limpeza em lote, evitando bloqueios indevidos de estoque.
 
 ## Requirements *(mandatory)*
 
@@ -71,13 +79,13 @@ Um operador de estoque realiza entradas de mercadoria, saídas manuais ou ajuste
 
 - **FR-001**: O sistema MUST manter um registro de estoque individual por Variante (SKU) contendo saldo físico (`onHand`), saldo reservado (`reserved`) e limite mínimo opcional para alerta de estoque baixo (`lowStockThreshold`).
 - **FR-002**: O saldo disponível de um SKU MUST ser calculado como `onHand - reserved`, nunca permitindo que `reserved` seja negativo ou superior a `onHand`.
-- **FR-003**: O sistema MUST integrar a disponibilidade real de estoque ao catálogo (Spec 001), considerando uma variante disponível apenas quando estiver ativa e possuir saldo disponível maior que zero.
-- **FR-004**: O sistema MUST suportar criação de reservas temporárias multi-SKU com prazo de expiração configurável, executando a validação e incremento de `reserved` de forma atômica (tudo-ou-nada) contra acessos concorrentes.
+- **FR-003**: O sistema MUST integrar a disponibilidade real de estoque ao catálogo (Spec 001), considerando uma variante disponível apenas quando estiver ativa e possuir saldo disponível maior que zero, e MUST invalidar o cache do catálogo sempre que um SKU cruzar a fronteira de disponibilidade (`0 ↔ >0`).
+- **FR-004**: O sistema MUST suportar criação de reservas temporárias multi-SKU com prazo de expiração configurável, executando a validação e incremento de `reserved` de forma atômica (tudo-ou-nada) contra acessos concorrentes e garantindo idempotência por `referenceId` (retornando a reserva ativa existente se repetida).
 - **FR-005**: O sistema MUST suportar a confirmação de reserva (decrementando `onHand` e `reserved` na mesma operação atômica) e a liberação/cancelamento de reserva (decrementando apenas `reserved`) de forma idempotente.
 - **FR-006**: O sistema MUST suportar estorno de estoque para pedidos já confirmados e posteriormente cancelados, incrementando `onHand` e registrando movimentação auditável.
 - **FR-007**: Toda alteração de saldo (`INBOUND`, `OUTBOUND`, `ADJUSTMENT`, `RESERVE`, `RELEASE`, `CONFIRM`, `REFUND`) MUST gerar um registro imutável no histórico de movimentações contendo SKU, tipo, quantidade, saldo resultante, referência opcional (ex.: ID do pedido/reserva) e motivo.
 - **FR-008**: O sistema MUST impedir ajustes manuais negativos que deixem `onHand` menor que `reserved` ou menor que zero.
-- **FR-009**: O sistema MUST sinalizar SKUs cujo saldo disponível esteja igual ou abaixo do `lowStockThreshold` configurado.
+- **FR-009**: O sistema MUST sinalizar SKUs cujo saldo disponível esteja igual ou abaixo do `lowStockThreshold` configurado e exibir na página do produto o aviso "Restam X unidades" quando o SKU selecionado estiver nessa faixa.
 
 ### Key Entities *(include if feature involves data)*
 
