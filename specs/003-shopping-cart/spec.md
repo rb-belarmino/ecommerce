@@ -8,6 +8,13 @@
 
 **Input**: User description: "Spec 003: Carrinho de Compras para visitante e autenticado, validação de estoque em tempo real, merge de carrinho no login e cálculo de subtotal."
 
+## Clarifications
+
+### Session 2026-11-26
+
+- Q: Quando um item já adicionado ao carrinho fica sem estoque ou é desativado antes da compra, como o carrinho deve tratá-lo? → A: Manter visível com alerta "Indisponível", excluir do subtotal comprável e bloquear o avanço para o checkout até remoção ou ajuste.
+- Q: Após o comprador clicar em "Adicionar ao Carrinho" na página do produto (PDP), qual deve ser o comportamento da interface? → A: Permanecer na PDP com confirmação visual + atalho "Ver carrinho" e contador atualizado no cabeçalho.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Adicionar Variantes ao Carrinho e Gerenciar Quantidades (Priority: P1)
@@ -37,7 +44,7 @@ Ao adicionar itens, alterar quantidades ou visualizar o carrinho, o sistema vali
 **Acceptance Scenarios**:
 
 1. **Given** um SKU com 3 unidades disponíveis em estoque, **When** o comprador tenta adicionar 4 unidades (ou somar 2 + 2), **Then** o sistema bloqueia a operação informando o limite máximo disponível (3 unidades).
-2. **Given** um item previamente adicionado ao carrinho cujo estoque caiu para 0 ou a variante foi desativada, **When** o comprador abre o carrinho, **Then** o item é sinalizado como indisponível (impedindo avançar para checkout até ajuste/remoção) e excluído do subtotal comprável ou claramente destacado.
+2. **Given** um item previamente adicionado ao carrinho cujo estoque caiu para 0 ou a variante foi desativada, **When** o comprador abre o carrinho, **Then** o item permanece visível sinalizado como "Indisponível", é excluído do cálculo do subtotal comprável e bloqueia o avanço para o checkout até ser removido ou ajustado.
 
 ---
 
@@ -72,7 +79,7 @@ Um visitante anônimo mantém seu carrinho preservado entre recarregamentos de p
 - **FR-004**: Ao consultar o carrinho, o sistema MUST hidratar os dados atuais de produto, variante, atributos selecionados, imagem e preço efetivo vigente, sinalizando itens que se tornaram indisponíveis ou com quantidade acima do estoque atual.
 - **FR-005**: O sistema MUST calcular e retornar a contagem total de unidades e o subtotal em centavos dos itens válidos do carrinho.
 - **FR-006**: O sistema MUST expor uma operação de mesclagem (`merge`) que transfira itens de um carrinho anônimo para o carrinho de um `customerId`, respeitando o teto de estoque disponível por SKU e limpando o carrinho anônimo ao final.
-- **FR-007**: A interface da loja MUST exibir um indicador atualizado de quantidade de itens no cabeçalho, permitir adicionar a variante selecionada diretamente da página do produto (PDP) e oferecer uma página dedicada `/carrinho` para gestão dos itens.
+- **FR-007**: A interface da loja MUST exibir um indicador atualizado de quantidade de itens no cabeçalho, permitir adicionar a variante selecionada diretamente da PDP (permanecendo na PDP com confirmação visual e atalho "Ver carrinho") e oferecer uma página dedicada `/carrinho` para gestão dos itens.
 
 ### Key Entities *(include if feature involves data)*
 
