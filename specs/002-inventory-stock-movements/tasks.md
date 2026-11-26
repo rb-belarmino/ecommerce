@@ -74,7 +74,7 @@ description: "Task list for Spec 002 — Gestão de Estoque & Movimentações"
 
 ### Implementation for User Story 3
 
-- [ ] T018 [P] [US3] Implement `AdjustStockUseCase` and `GetStockByVariantUseCase` in `src/modules/inventory/application/`
+- [ ] T018 [P] [US3] Implement `AdjustStockUseCase` (triggering cache invalidation when available stock crosses `0 ↔ >0`) and `GetStockByVariantUseCase` in `src/modules/inventory/application/`
 - [ ] T019 [US3] Implement `GET /api/inventory/[variantId]` and `POST /api/inventory/[variantId]` Route Handlers in `src/app/api/inventory/[variantId]/route.ts`
 
 ---
