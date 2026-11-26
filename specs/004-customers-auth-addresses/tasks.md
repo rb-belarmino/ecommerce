@@ -57,4 +57,4 @@ description: "Task list for Spec 004 — Clientes, Autenticação & Endereços"
 ## Phase 6: Polish & Verification
 
 - [X] T018 Run `npx prisma generate`, `npm run typecheck`, `npm run lint`, and `npm test`
-- [ ] T019 Run Neon migration (`npx prisma migrate dev --name add_customers_auth`) and `npm run db:seed` validating `quickstart.md`
+- [X] T019 Run Neon migration (`npx prisma migrate dev --name add_customers_auth`) and `npm run db:seed` validating `quickstart.md`
