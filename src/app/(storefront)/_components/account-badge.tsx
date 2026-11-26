@@ -17,7 +17,7 @@ export function AccountBadge() {
 
   if (userName) {
     return (
-      <Link href="/conta" className="text-sm font-medium text-slate-700 hover:text-slate-900">
+      <Link href="/account" className="text-sm font-medium text-slate-700 hover:text-slate-900">
         Olá, {userName.split(' ')[0]}
       </Link>
     );

@@ -1,8 +1,8 @@
 <!--
 Sync Impact Report:
-- Version change: 0.0.0 -> 1.0.0 (Initial ratification)
-- Modified principles: N/A (Initial creation)
-- Added sections: Core Principles (I-V), Stack Tecnológica & Restrições, Fluxo de Desenvolvimento & Quality Gates, Governance
+- Version change: 1.0.0 -> 1.1.0 (MINOR: Added English routes/code & pt-BR UI convention)
+- Modified principles: Added language convention under Stack Tecnológica & Restrições
+- Added sections: None
 - Removed sections: None
 - Follow-up TODOs: None
 -->
@@ -37,6 +37,7 @@ O sistema MUST ser construído de forma incremental, uma spec por vez, respeitan
 - **Banco de Dados & ORM**: PostgreSQL hospedado no Neon, gerenciado exclusivamente via Prisma ORM e migrations versionadas.
 - **Pagamentos**: Mercado Pago via `PaymentGatewayPort` (`MercadoPagoAdapter` + `MockPaymentAdapter` para testes).
 - **Frete**: Melhor Envio e Correios via `ShippingProviderPort` + `ShippingAggregator` (`MelhorEnvioAdapter`, `CorreiosAdapter`, `MockShippingAdapter`), com fallback gracioso caso um provedor falhe temporariamente.
+- **Convenção de Idioma (Código/Rotas vs. UI)**: Todas as rotas de página (ex.: `/products/[slug]`, `/categories/[slug]`, `/cart`, `/account`, `/login`, `/register`, `/forgot-password`, `/checkout`, `/admin`), endpoints de API, query params, nomes de componentes, arquivos e identificadores de código MUST ser escritos em **inglês**. Apenas textos visíveis e mensagens de erro exibidas na interface do usuário permanecem em **pt-BR**.
 - **Observabilidade & Erros**: Logs estruturados nas camadas de infraestrutura e erros de domínio tipados, sem vazamento de stack traces ou segredos para o cliente.
 
 ## Fluxo de Desenvolvimento & Quality Gates
@@ -55,4 +56,4 @@ Esta Constitution prevalece sobre quaisquer práticas ad-hoc ou decisões locais
 
 Toda revisão de plano (`/speckit-plan`) e revisão de código MUST verificar aderência a esta Constitution. Desvios temporários só são permitidos se documentados e justificados no `plan.md` da respectiva spec.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-11-26
+**Version**: 1.1.0 | **Ratified**: 2026-11-26 | **Last Amended**: 2026-11-26

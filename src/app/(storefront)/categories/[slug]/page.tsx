@@ -13,12 +13,12 @@ export default async function CategoryListingPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ atributos?: string; page?: string }>;
+  searchParams: Promise<{ attributes?: string; page?: string }>;
 }) {
   const { slug } = await params;
   const sp = await searchParams;
-  const selectedAttributeSlugs = sp.atributos
-    ? sp.atributos.split(',').map((s) => s.trim()).filter(Boolean)
+  const selectedAttributeSlugs = sp.attributes
+    ? sp.attributes.split(',').map((s) => s.trim()).filter(Boolean)
     : [];
   const page = Math.max(1, Number(sp.page ?? '1') || 1);
 
@@ -42,7 +42,7 @@ export default async function CategoryListingPage({
         attributes={attributes}
         activeCategorySlug={slug}
         selectedAttributeSlugs={selectedAttributeSlugs}
-        basePath={`/categoria/${slug}`}
+        basePath={`/categories/${slug}`}
       />
 
       <section className="space-y-4">

@@ -25,7 +25,7 @@ export function CatalogFilters({
     }
     const params = new URLSearchParams();
     if (next.size > 0) {
-      params.set('atributos', Array.from(next).join(','));
+      params.set('attributes', Array.from(next).join(','));
     }
     const qs = params.toString();
     return qs ? `${basePath}?${qs}` : basePath;
@@ -51,7 +51,7 @@ export function CatalogFilters({
           {categories.map((cat) => (
             <li key={cat.id}>
               <Link
-                href={`/categoria/${cat.slug}`}
+                href={`/categories/${cat.slug}`}
                 className={`block rounded px-2 py-1 ${
                   activeCategorySlug === cat.slug
                     ? 'bg-slate-900 font-medium text-white'

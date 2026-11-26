@@ -30,7 +30,7 @@ export default async function ProductDetailPage({
           Catálogo
         </Link>
         <span className="mx-2">/</span>
-        <Link href={`/categoria/${product.category.slug}`} className="hover:text-slate-900">
+        <Link href={`/categories/${product.category.slug}`} className="hover:text-slate-900">
           {product.category.name}
         </Link>
         <span className="mx-2">/</span>

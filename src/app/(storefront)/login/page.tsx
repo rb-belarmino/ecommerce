@@ -29,7 +29,7 @@ export default function LoginPage() {
         return;
       }
       await refreshCart();
-      router.push('/conta');
+      router.push('/account');
       router.refresh();
     } finally {
       setLoading(false);
@@ -88,10 +88,10 @@ export default function LoginPage() {
       </form>
 
       <div className="mt-4 flex items-center justify-between text-xs text-slate-600">
-        <Link href="/recuperar-senha" className="hover:underline">
+        <Link href="/forgot-password" className="hover:underline">
           Esqueci minha senha
         </Link>
-        <Link href="/cadastro" className="font-semibold text-slate-900 hover:underline">
+        <Link href="/register" className="font-semibold text-slate-900 hover:underline">
           Criar conta
         </Link>
       </div>

@@ -9,7 +9,7 @@ export function CartBadge() {
 
   return (
     <Link
-      href="/carrinho"
+      href="/cart"
       className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:text-slate-900"
     >
       <span>Carrinho</span>

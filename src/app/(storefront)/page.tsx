@@ -11,11 +11,11 @@ export const revalidate = 60;
 export default async function StorefrontHomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ atributos?: string; page?: string }>;
+  searchParams: Promise<{ attributes?: string; page?: string }>;
 }) {
   const sp = await searchParams;
-  const selectedAttributeSlugs = sp.atributos
-    ? sp.atributos.split(',').map((s) => s.trim()).filter(Boolean)
+  const selectedAttributeSlugs = sp.attributes
+    ? sp.attributes.split(',').map((s) => s.trim()).filter(Boolean)
     : [];
   const page = Math.max(1, Number(sp.page ?? '1') || 1);
 

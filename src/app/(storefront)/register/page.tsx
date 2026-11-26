@@ -38,7 +38,7 @@ export default function RegisterPage() {
         return;
       }
       await refreshCart();
-      router.push('/conta');
+      router.push('/account');
       router.refresh();
     } finally {
       setLoading(false);

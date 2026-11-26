@@ -100,7 +100,7 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
                 <div className="flex-1 space-y-1">
                   {item.productSlug ? (
                     <Link
-                      href={`/produto/${item.productSlug}`}
+                      href={`/products/${item.productSlug}`}
                       className="font-semibold text-slate-900 hover:underline"
                     >
                       {item.productTitle}

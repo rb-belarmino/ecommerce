@@ -310,7 +310,7 @@ export function VariantSelector({ product }: VariantSelectorProps) {
               <span>{feedback.message}</span>
               {feedback.type === 'success' && (
                 <Link
-                  href="/carrinho"
+                  href="/cart"
                   className="font-semibold underline underline-offset-2 hover:text-emerald-950"
                 >
                   Ver carrinho

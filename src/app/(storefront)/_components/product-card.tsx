@@ -5,7 +5,7 @@ import { formatBrlFromCents } from '@/shared/utils/money';
 export function ProductCard({ product }: { product: ProductCardDTO }) {
   return (
     <Link
-      href={`/produto/${product.slug}`}
+      href={`/products/${product.slug}`}
       className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:shadow-md"
     >
       <div className="relative aspect-square bg-slate-100">
