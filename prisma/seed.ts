@@ -254,6 +254,31 @@ async function main() {
     },
   });
 
+  await prisma.coupon.upsert({
+    where: { code: 'BEMVINDO10' },
+    update: {},
+    create: {
+      code: 'BEMVINDO10',
+      type: 'PERCENTAGE',
+      value: 10,
+      minOrderCents: 5000,
+      isActive: true,
+    },
+  });
+
+  await prisma.coupon.upsert({
+    where: { code: 'DESCONTO20' },
+    update: {},
+    create: {
+      code: 'DESCONTO20',
+      type: 'FIXED',
+      value: 2000,
+      minOrderCents: 8000,
+      maxUses: 100,
+      isActive: true,
+    },
+  });
+
   console.log('Seed concluído com sucesso.');
 }
 

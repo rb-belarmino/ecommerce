@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useCart } from '@/app/(storefront)/_components/cart-provider';
 import type { CartSummary } from '@/modules/cart/domain/entities';
+import type { AppliedCouponResult } from '@/modules/coupons/domain/entities';
+import type { ShippingQuote } from '@/modules/shipping/domain/entities';
 import { formatBrlFromCents } from '@/shared/utils/money';
 
 export function CartView({ initialCart }: { initialCart: CartSummary }) {
@@ -11,6 +13,17 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
   const cart = contextCart ?? initialCart;
   const [busyVariantId, setBusyVariantId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const [postalCode, setPostalCode] = useState('');
+  const [quotes, setQuotes] = useState<ShippingQuote[]>([]);
+  const [selectedQuote, setSelectedQuote] = useState<ShippingQuote | null>(null);
+  const [shippingError, setShippingError] = useState<string | null>(null);
+  const [loadingShipping, setLoadingShipping] = useState(false);
+
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCouponResult | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [loadingCoupon, setLoadingCoupon] = useState(false);
 
   async function updateQuantity(variantId: string, quantity: number) {
     setBusyVariantId(variantId);
@@ -49,6 +62,64 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
     }
   }
 
+  async function handleQuoteShipping(e: React.FormEvent) {
+    e.preventDefault();
+    setLoadingShipping(true);
+    setShippingError(null);
+    try {
+      const res = await fetch('/api/shipping/quote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          postalCode,
+          items: cart.items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
+        }),
+      });
+      const json = (await res.json()) as {
+        data?: { quotes: ShippingQuote[] };
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.data) {
+        setShippingError(json.error?.message ?? 'Não foi possível calcular o frete.');
+        setQuotes([]);
+        setSelectedQuote(null);
+        return;
+      }
+      setQuotes(json.data.quotes);
+      setSelectedQuote(json.data.quotes[0] ?? null);
+    } finally {
+      setLoadingShipping(false);
+    }
+  }
+
+  async function handleApplyCoupon(e: React.FormEvent) {
+    e.preventDefault();
+    setLoadingCoupon(true);
+    setCouponError(null);
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: couponCode,
+          subtotalCents: cart.subtotalCents,
+        }),
+      });
+      const json = (await res.json()) as {
+        data?: AppliedCouponResult;
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.data) {
+        setCouponError(json.error?.message ?? 'Cupom inválido.');
+        setAppliedCoupon(null);
+        return;
+      }
+      setAppliedCoupon(json.data);
+    } finally {
+      setLoadingCoupon(false);
+    }
+  }
+
   if (cart.items.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
@@ -66,8 +137,14 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
     );
   }
 
+  const shippingCents = selectedQuote?.priceCents ?? 0;
+  const discountCents = appliedCoupon
+    ? Math.min(appliedCoupon.discountCents, cart.subtotalCents)
+    : 0;
+  const estimatedTotalCents = cart.subtotalCents + shippingCents - discountCents;
+
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+    <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <div className="space-y-4">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           Carrinho ({cart.totalItems} {cart.totalItems === 1 ? 'item' : 'itens'})
@@ -176,13 +253,126 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
         </div>
       </div>
 
-      <aside className="h-fit space-y-4 rounded-xl border border-slate-200 bg-white p-6">
+      <aside className="h-fit space-y-5 rounded-xl border border-slate-200 bg-white p-6">
         <h2 className="text-lg font-semibold text-slate-900">Resumo</h2>
-        <div className="flex items-center justify-between text-sm text-slate-600">
-          <span>Subtotal</span>
-          <span className="text-lg font-bold text-slate-900">
-            {formatBrlFromCents(cart.subtotalCents)}
-          </span>
+
+        {/* Simulador de Frete */}
+        <form onSubmit={handleQuoteShipping} className="space-y-2 border-b border-slate-200 pb-4">
+          <label htmlFor="cep" className="block text-xs font-semibold text-slate-700">
+            Simular frete (CEP)
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="cep"
+              placeholder="01001-000"
+              value={postalCode}
+              onChange={(e) => setPostalCode(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+            />
+            <button
+              type="submit"
+              disabled={loadingShipping}
+              className="shrink-0 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
+            >
+              {loadingShipping ? '...' : 'Calcular'}
+            </button>
+          </div>
+          {shippingError && <p className="text-xs text-rose-600">{shippingError}</p>}
+          {quotes.length > 0 && (
+            <div className="space-y-1.5 pt-1">
+              {quotes.map((q) => {
+                const isSelected =
+                  selectedQuote?.serviceCode === q.serviceCode &&
+                  selectedQuote?.provider === q.provider;
+                return (
+                  <label
+                    key={`${q.provider}-${q.serviceCode}`}
+                    className={`flex cursor-pointer items-center justify-between rounded-lg border p-2 text-xs ${
+                      isSelected ? 'border-slate-900 bg-slate-50' : 'border-slate-200'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="shippingQuote"
+                        checked={isSelected}
+                        onChange={() => setSelectedQuote(q)}
+                      />
+                      <span>
+                        <strong>{q.serviceName}</strong> ({q.deliveryDays} dia(s))
+                      </span>
+                    </span>
+                    <span className="font-semibold">{formatBrlFromCents(q.priceCents)}</span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
+        </form>
+
+        {/* Cupom de Desconto */}
+        <form onSubmit={handleApplyCoupon} className="space-y-2 border-b border-slate-200 pb-4">
+          <label htmlFor="coupon" className="block text-xs font-semibold text-slate-700">
+            Cupom de desconto
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="coupon"
+              placeholder="BEMVINDO10"
+              value={couponCode}
+              onChange={(e) => setCouponCode(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm uppercase"
+            />
+            {appliedCoupon ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setAppliedCoupon(null);
+                  setCouponCode('');
+                }}
+                className="shrink-0 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"
+              >
+                Remover
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={loadingCoupon}
+                className="shrink-0 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
+              >
+                {loadingCoupon ? '...' : 'Aplicar'}
+              </button>
+            )}
+          </div>
+          {couponError && <p className="text-xs text-rose-600">{couponError}</p>}
+          {appliedCoupon && (
+            <p className="text-xs font-medium text-emerald-700">
+              Cupom {appliedCoupon.code} aplicado!
+            </p>
+          )}
+        </form>
+
+        <div className="space-y-2 text-sm">
+          <div className="flex justify-between text-slate-600">
+            <span>Subtotal</span>
+            <span>{formatBrlFromCents(cart.subtotalCents)}</span>
+          </div>
+          {selectedQuote && (
+            <div className="flex justify-between text-slate-600">
+              <span>Frete ({selectedQuote.serviceName})</span>
+              <span>{formatBrlFromCents(shippingCents)}</span>
+            </div>
+          )}
+          {discountCents > 0 && (
+            <div className="flex justify-between text-emerald-700">
+              <span>Desconto</span>
+              <span>-{formatBrlFromCents(discountCents)}</span>
+            </div>
+          )}
+          <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
+            <span>Total Estimado</span>
+            <span>{formatBrlFromCents(estimatedTotalCents)}</span>
+          </div>
         </div>
 
         {cart.hasUnavailableItems && (
