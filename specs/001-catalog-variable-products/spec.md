@@ -8,6 +8,14 @@
 
 **Input**: User description: "Sistema de e-commerce que irá vender produtos variáveis — Spec 001: Catálogo de Produtos Variáveis, Categorias, Atributos, Variantes/SKUs e Página de Produto."
 
+## Clarifications
+
+### Session 2026-11-26
+
+- Q: Como a vitrine deve exibir um Produto Pai publicado quando todas as suas variantes (SKUs) estiverem inativas ou indisponíveis? → A: Exibir na vitrine com badge "Indisponível" e botão de compra desabilitado na PDP.
+- Q: Ao abrir a página de um produto variável, qual deve ser o estado inicial de seleção dos atributos? → A: Nenhuma opção pré-selecionada em produtos variáveis (exige escolha explícita); auto-seleciona apenas se houver 1 variante padrão.
+- Q: Quando as variantes ativas de um mesmo produto possuem preços diferentes, como o preço deve ser exibido nos cards da vitrine e antes da seleção completa na página do produto? → A: Exibir "A partir de R$ X" pelo menor preço efetivo ativo (promocional se houver, senão regular), ou "R$ X" quando todas tiverem o mesmo preço.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Visualizar Produto Variável e Selecionar Variações (Priority: P1)
@@ -22,7 +30,7 @@ Um comprador acessa a vitrine da loja, navega até a página de detalhes de um p
 
 1. **Given** um produto ativo com os atributos Cor (Azul, Preto) e Tamanho (P, M) e variantes distintas cadastradas, **When** o comprador acessa a página do produto e seleciona "Azul" e "M", **Then** o sistema exibe o preço, a galeria de imagens, o código SKU e a disponibilidade específicos da variante "Azul / M".
 2. **Given** um produto onde a combinação "Preto / P" está inativa ou indisponível, **When** o comprador seleciona "Preto", **Then** a opção "P" é indicada visualmente como indisponível para aquela cor, impedindo a seleção de uma combinação inexistente ou desativada.
-3. **Given** um produto variável sem nenhuma opção selecionada inicialmente, **When** a página é carregada, **Then** o sistema exibe a faixa de preço (ex.: "A partir de R$ X" ou preço da variante padrão), imagens principais do produto e orienta o comprador a selecionar as opções obrigatórias.
+3. **Given** um produto variável com múltiplos atributos sem nenhuma opção pré-selecionada, **When** a página é carregada, **Then** o sistema exibe o preço inicial do produto, as imagens principais do produto pai, mantém o botão de compra desabilitado e orienta o comprador a selecionar as opções obrigatórias (enquanto produtos de variante única já carregam com essa variante selecionada).
 
 ---
 
@@ -36,7 +44,7 @@ Um comprador navega pela listagem principal da loja ou por uma categoria especí
 
 **Acceptance Scenarios**:
 
-1. **Given** categorias ativas e produtos variáveis vinculados a elas, **When** o comprador acessa uma categoria, **Then** o sistema lista apenas os produtos ativos pertencentes àquela categoria (ou suas subcategorias) com nome, imagem principal e menor preço ativo entre suas variantes.
+1. **Given** categorias ativas e produtos variáveis vinculados a elas, **When** o comprador acessa uma categoria, **Then** o sistema lista os produtos ativos pertencentes àquela categoria (ou suas subcategorias) com nome, imagem principal e preço resumido ("A partir de R$ X" pelo menor preço efetivo ativo quando houver preços distintos, ou "R$ X" quando único).
 2. **Given** uma listagem de produtos com filtros de atributos disponíveis, **When** o comprador filtra por "Cor = Azul", **Then** o sistema exibe apenas produtos que possuem ao menos uma variante ativa com o valor "Azul".
 
 ---
@@ -59,7 +67,7 @@ Um operador do catálogo define atributos globais reutilizáveis (ex.: Cor, Tama
 ### Edge Cases
 
 - **Combinação parcial selecionada**: Quando o comprador seleciona apenas 1 de 2 atributos (ex.: selecionou "Cor", mas ainda não selecionou "Tamanho"), o sistema deve atualizar os valores compatíveis do segundo atributo sem tentar resolver uma variante final antes de todos os atributos estarem preenchidos.
-- **Produto sem variantes ativas**: Se um produto pai estiver publicado mas todas as suas variantes estiverem inativas, ele deve aparecer na listagem marcado como "Indisponível" (ou ser ocultado conforme regra de visibilidade) sem permitir seleção de compra.
+- **Produto sem variantes ativas**: Se um produto pai estiver publicado mas todas as suas variantes estiverem inativas, ele MUST permanecer visível na listagem marcado com o badge "Indisponível" e ter o botão de compra desabilitado na página do produto.
 - **Variante sem imagem própria**: Quando uma variante específica não possuir imagens próprias cadastradas, o sistema deve exibir automaticamente a galeria de imagens padrão do produto pai.
 - **Preço promocional inválido**: Se o preço promocional for maior ou igual ao preço regular da variante, o sistema deve rejeitar o cadastro/edição.
 - **Atributo em uso**: Não deve ser permitido excluir um valor de atributo que esteja vinculado a uma variante existente sem desvinculá-lo antes.
@@ -74,8 +82,8 @@ Um operador do catálogo define atributos globais reutilizáveis (ex.: Cor, Tama
 - **FR-004**: Cada Variante (SKU) MUST possuir código SKU globalmente único, preço regular positivo, preço promocional opcional (menor que o preço regular), status (ativa/inativa) e atributos físicos básicos (peso em gramas, altura, largura e comprimento em centímetros) para suportar cálculo de frete futuro.
 - **FR-005**: O sistema MUST impedir que duas variantes do mesmo Produto Pai compartilhem exatamente a mesma combinação de valores de atributos.
 - **FR-006**: O sistema MUST permitir associar múltiplas imagens ao Produto Pai e imagens específicas por Variante, utilizando as imagens do Produto Pai como fallback quando a variante não possuir imagens próprias.
-- **FR-007**: A vitrine MUST exibir listagem de produtos ativos com paginação, filtragem por categoria e filtragem por atributos de suas variantes ativas.
-- **FR-008**: A página do produto MUST atualizar dinamicamente preço, preço promocional, imagens, código SKU e estado de disponibilidade à medida que o comprador seleciona os valores de cada atributo.
+- **FR-007**: A vitrine MUST exibir listagem de produtos ativos com paginação, filtragem por categoria e filtragem por atributos de suas variantes ativas, exibindo o preço resumido pelo menor preço efetivo ativo ("A partir de R$ X" quando houver variação de preço, ou "R$ X" quando uniforme).
+- **FR-008**: A página do produto MUST iniciar sem atributos pré-selecionados quando houver múltiplas combinações (pré-selecionando automaticamente apenas produtos de variante única) e atualizar dinamicamente preço, preço promocional, imagens, código SKU e estado de disponibilidade à medida que o comprador seleciona os valores de cada atributo.
 - **FR-009**: A página do produto MUST indicar visualmente combinações de atributos que não existem ou pertencem a variantes inativas.
 - **FR-010**: Todos os slugs de produtos e categorias MUST ser únicos e validados para composição de URLs amigáveis.
 
