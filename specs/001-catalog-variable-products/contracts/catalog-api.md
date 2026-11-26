@@ -97,7 +97,79 @@ Cria um Produto Pai com suas Variantes (SKUs) e imagens de forma atômica.
 ---
 
 ## 4. `GET /api/catalog/categories` & `POST /api/catalog/categories`
-Lista árvore/lista de categorias ativas e cria novas categorias validando `slug` único e `parentId` válido.
+
+### `GET /api/catalog/categories`
+Lista categorias ativas com suporte a hierarquia (`parentId`).
+
+**Response `200 OK`**:
+```json
+{
+  "data": [
+    {
+      "id": "cat_1",
+      "name": "Camisetas",
+      "slug": "camisetas",
+      "description": "Camisetas de algodão",
+      "parentId": null,
+      "isActive": true
+    }
+  ]
+}
+```
+
+### `POST /api/catalog/categories`
+Cria uma nova categoria validando `slug` único e `parentId` existente (quando informado).
+
+**Body (Zod)**:
+```json
+{
+  "name": "Camisetas",
+  "slug": "camisetas",
+  "description": "Camisetas de algodão",
+  "parentId": null,
+  "isActive": true
+}
+```
+- **Response `201 Created`**: `{ "data": { ... } }`
+- **Errors**: `400 VALIDATION_ERROR` (campos inválidos ou `parentId` inexistente) | `409 CONFLICT` (`slug` duplicado)
+
+---
 
 ## 5. `GET /api/catalog/attributes` & `POST /api/catalog/attributes`
-Lista atributos globais com seus `AttributeValue`s e permite cadastrar novos atributos/valores.
+
+### `GET /api/catalog/attributes`
+Lista todos os atributos globais com seus respectivos `AttributeValue`s.
+
+**Response `200 OK`**:
+```json
+{
+  "data": [
+    {
+      "id": "attr_cor",
+      "name": "Cor",
+      "slug": "cor",
+      "displayType": "COLOR_SWATCH",
+      "values": [
+        { "id": "val_azul", "value": "Azul", "slug": "azul", "colorHex": "#1E40AF" }
+      ]
+    }
+  ]
+}
+```
+
+### `POST /api/catalog/attributes`
+Cria um atributo global e seus valores iniciais em uma única operação atômica.
+
+**Body (Zod)**:
+```json
+{
+  "name": "Cor",
+  "slug": "cor",
+  "displayType": "COLOR_SWATCH",
+  "values": [
+    { "value": "Azul", "slug": "azul", "colorHex": "#1E40AF" }
+  ]
+}
+```
+- **Response `201 Created`**: `{ "data": { ... } }`
+- **Errors**: `400 VALIDATION_ERROR` (payload inválido ou `colorHex` malformado) | `409 CONFLICT` (`slug` de atributo ou valor duplicado)

@@ -10,31 +10,31 @@
 
 ## Requirement Completeness & Clarity
 
-- [ ] CHK001 - A modelagem uniforme de produto simples como Produto Pai com uma única variante padrão está claramente definida em todos os requisitos e entidades? [Clarity, Spec §FR-003, Spec §Assumptions]
-- [ ] CHK002 - Os critérios de unicidade global de SKU e unicidade de slug (para categorias, atributos e produtos) estão explicitamente especificados? [Completeness, Spec §FR-004, Spec §FR-010]
-- [ ] CHK003 - As regras de validação monetária (armazenamento em centavos, preço regular positivo e `promoPriceCents < priceCents`) estão consistentes entre a Spec e o Data Model? [Consistency, Spec §Edge Cases, Data Model]
-- [ ] CHK004 - Os atributos físicos obrigatórios da variante (peso em gramas, altura, largura e comprimento em cm) possuem unidades e restrições positivas explicitadas? [Completeness, Spec §FR-004]
+- [x] CHK001 - A modelagem uniforme de produto simples como Produto Pai com uma única variante padrão está claramente definida em todos os requisitos e entidades? [Clarity, Spec §FR-003, Spec §Assumptions]
+- [x] CHK002 - Os critérios de unicidade global de SKU e unicidade de slug (para categorias, atributos e produtos) estão explicitamente especificados? [Completeness, Spec §FR-004, Spec §FR-010]
+- [x] CHK003 - As regras de validação monetária (armazenamento em centavos, preço regular positivo e `promoPriceCents < priceCents`) estão consistentes entre a Spec e o Data Model? [Consistency, Spec §Edge Cases, Data Model]
+- [x] CHK004 - Os atributos físicos obrigatórios da variante (peso em gramas, altura, largura e comprimento em cm) possuem unidades e restrições positivas explicitadas? [Completeness, Spec §FR-004]
 
 ## Variant Matrix & Domain Integrity
 
-- [ ] CHK005 - A regra que impede duas variantes do mesmo Produto Pai de compartilharem a mesma combinação de atributos está definida de forma verificável (`combinationKey`)? [Measurability, Spec §FR-005, Research]
-- [ ] CHK006 - O comportamento de bloqueio de exclusão para um `AttributeValue` em uso por alguma variante está especificado? [Completeness, Spec §Edge Cases, Data Model]
-- [ ] CHK007 - A regra de cálculo do preço resumido do Produto Pai ("A partir de R$ X" vs "R$ X" considerando apenas variantes ativas e preço efetivo) está livre de ambiguidade? [Clarity, Spec §Clarifications, Spec §FR-007]
-- [ ] CHK008 - O ponto de extensão de disponibilidade (`VariantAvailabilityPort`) está claramente delimitado para acoplar estoque na Spec 002 sem vazar regras de inventário para a Spec 001? [Completeness, Spec §Assumptions, Plan §Constitution Check]
+- [x] CHK005 - A regra que impede duas variantes do mesmo Produto Pai de compartilharem a mesma combinação de atributos está definida de forma verificável (`combinationKey`)? [Measurability, Spec §FR-005, Research]
+- [x] CHK006 - O comportamento de bloqueio de exclusão para um `AttributeValue` em uso por alguma variante está especificado? [Completeness, Spec §Edge Cases, Data Model]
+- [x] CHK007 - A regra de cálculo do preço resumido do Produto Pai ("A partir de R$ X" vs "R$ X" considerando apenas variantes ativas e preço efetivo) está livre de ambiguidade? [Clarity, Spec §Clarifications, Spec §FR-007]
+- [x] CHK008 - O ponto de extensão de disponibilidade (`VariantAvailabilityPort`) está claramente delimitado para acoplar estoque na Spec 002 sem vazar regras de inventário para a Spec 001? [Completeness, Spec §Assumptions, Plan §Constitution Check]
 
 ## Storefront UX & Edge Cases
 
-- [ ] CHK009 - O estado inicial da página do produto (sem pré-seleção em produtos variáveis; pré-seleção automática apenas em variante única) está especificado de forma consistente entre os cenários e requisitos? [Consistency, Spec §Clarifications, Spec §FR-008]
-- [ ] CHK010 - O comportamento para seleção parcial de atributos (ex.: Cor selecionada, Tamanho pendente) está claramente especificado para atualização de opções compatíveis? [Completeness, Spec §Edge Cases]
-- [ ] CHK011 - A exibição de produtos publicados sem nenhuma variante ativa (badge "Indisponível" na vitrine e botão de compra desabilitado na PDP) está consistente em listagem, filtros e detalhe? [Consistency, Spec §Clarifications, Spec §Edge Cases]
-- [ ] CHK012 - O fallback de imagens da variante para as imagens padrão do Produto Pai está especificado com ordenação definida? [Completeness, Spec §FR-006, Data Model]
-- [ ] CHK013 - Requisitos de acessibilidade (navegação por teclado e rótulos acessíveis nos seletores de atributos/cores) estão definidos para a PDP? [Coverage, Gap]
+- [x] CHK009 - O estado inicial da página do produto (sem pré-seleção em produtos variáveis; pré-seleção automática apenas em variante única) está especificado de forma consistente entre os cenários e requisitos? [Consistency, Spec §Clarifications, Spec §FR-008]
+- [x] CHK010 - O comportamento para seleção parcial de atributos (ex.: Cor selecionada, Tamanho pendente) está claramente especificado para atualização de opções compatíveis? [Completeness, Spec §Edge Cases]
+- [x] CHK011 - A exibição de produtos publicados sem nenhuma variante ativa (badge "Indisponível" na vitrine e botão de compra desabilitado na PDP) está consistente em listagem, filtros e detalhe? [Consistency, Spec §Clarifications, Spec §Edge Cases]
+- [x] CHK012 - O fallback de imagens da variante para as imagens padrão do Produto Pai está especificado com ordenação definida? [Completeness, Spec §FR-006, Data Model]
+- [x] CHK013 - Requisitos de acessibilidade (navegação por teclado e rótulos acessíveis nos seletores de atributos/cores) estão definidos para a PDP? [Coverage, Spec §FR-011]
 
 ## API Contracts & Constitution Alignment
 
-- [ ] CHK014 - Os formatos de erro padronizados (`400 VALIDATION_ERROR`, `404 NOT_FOUND`, `409 CONFLICT`) estão especificados para todos os cenários de falha dos contratos de API? [Completeness, Contracts]
-- [ ] CHK015 - As métricas de sucesso (tempo de troca de seleção < 200ms na PDP e rejeição de 100% de duplicidades) são objetivamente mensuráveis sem vazar detalhes de framework? [Measurability, Spec §SC-002, Spec §SC-003, Spec §SC-004]
-- [ ] CHK016 - A separação estrita entre `domain/`, `ports/`, `application/` e `infrastructure/` no módulo `catalog` está alinhada ao Princípio I da Constitution? [Consistency, Constitution §I, Plan]
+- [x] CHK014 - Os formatos de erro padronizados (`400 VALIDATION_ERROR`, `404 NOT_FOUND`, `409 CONFLICT`) estão especificados para todos os cenários de falha dos contratos de API? [Completeness, Contracts]
+- [x] CHK015 - As métricas de sucesso (tempo de troca de seleção < 200ms na PDP e rejeição de 100% de duplicidades) são objetivamente mensuráveis sem vazar detalhes de framework? [Measurability, Spec §SC-002, Spec §SC-003, Spec §SC-004]
+- [x] CHK016 - A separação estrita entre `domain/`, `ports/`, `application/` e `infrastructure/` no módulo `catalog` está alinhada ao Princípio I da Constitution? [Consistency, Constitution §I, Plan]
 
 ## Notes
 

@@ -86,6 +86,7 @@ Um operador do catálogo define atributos globais reutilizáveis (ex.: Cor, Tama
 - **FR-008**: A página do produto MUST iniciar sem atributos pré-selecionados quando houver múltiplas combinações (pré-selecionando automaticamente apenas produtos de variante única) e atualizar dinamicamente preço, preço promocional, imagens, código SKU e estado de disponibilidade à medida que o comprador seleciona os valores de cada atributo.
 - **FR-009**: A página do produto MUST indicar visualmente combinações de atributos que não existem ou pertencem a variantes inativas.
 - **FR-010**: Todos os slugs de produtos e categorias MUST ser únicos e validados para composição de URLs amigáveis.
+- **FR-011**: Os seletores de atributos e amostras de cor na página do produto MUST ser operáveis via teclado, possuir rótulos textuais acessíveis (especialmente quando exibidos apenas como amostra visual de cor) e expor semanticamente os estados de selecionado e indisponível para tecnologias assistivas.
 
 ### Key Entities *(include if feature involves data)*
 
