@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { AccountBadge } from './(storefront)/_components/account-badge';
 import { CartBadge } from './(storefront)/_components/cart-badge';
 import { CartProvider } from './(storefront)/_components/cart-provider';
 import './globals.css';
@@ -27,6 +28,7 @@ export default function RootLayout({
                 <Link href="/" className="hover:text-slate-900">
                   Catálogo
                 </Link>
+                <AccountBadge />
                 <CartBadge />
               </nav>
             </div>

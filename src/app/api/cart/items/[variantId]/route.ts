@@ -4,6 +4,7 @@ import { UpdateCartItemUseCase } from '@/modules/cart/application/update-cart-it
 import { createCartDeps } from '@/modules/cart/infrastructure/cart-container';
 import { getCartSessionToken } from '@/modules/cart/infrastructure/cart-session';
 import { handleCartHttpError } from '@/modules/cart/infrastructure/http-error';
+import { getSessionUser } from '@/modules/customers/infrastructure/auth-session';
 
 export async function PATCH(
   request: Request,
@@ -12,10 +13,13 @@ export async function PATCH(
   try {
     const { variantId } = await context.params;
     const body = await request.json();
-    const sessionToken = await getCartSessionToken();
+    const [authUser, sessionToken] = await Promise.all([
+      getSessionUser(),
+      getCartSessionToken(),
+    ]);
     const { repository, variantLookup } = createCartDeps();
     const data = await new UpdateCartItemUseCase(repository, variantLookup).execute(
-      { sessionToken },
+      { customerId: authUser?.userId ?? null, sessionToken },
       variantId,
       body,
     );
@@ -31,10 +35,13 @@ export async function DELETE(
 ) {
   try {
     const { variantId } = await context.params;
-    const sessionToken = await getCartSessionToken();
+    const [authUser, sessionToken] = await Promise.all([
+      getSessionUser(),
+      getCartSessionToken(),
+    ]);
     const { repository, variantLookup } = createCartDeps();
     const data = await new RemoveCartItemUseCase(repository, variantLookup).execute(
-      { sessionToken },
+      { customerId: authUser?.userId ?? null, sessionToken },
       variantId,
     );
     return NextResponse.json({ data });

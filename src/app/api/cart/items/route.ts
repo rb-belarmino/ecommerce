@@ -7,21 +7,25 @@ import {
   getCartSessionToken,
 } from '@/modules/cart/infrastructure/cart-session';
 import { handleCartHttpError } from '@/modules/cart/infrastructure/http-error';
+import { getSessionUser } from '@/modules/customers/infrastructure/auth-session';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const existingToken = await getCartSessionToken();
-    const sessionToken = existingToken ?? crypto.randomUUID();
+    const [authUser, existingToken] = await Promise.all([
+      getSessionUser(),
+      getCartSessionToken(),
+    ]);
+    const sessionToken = authUser ? null : existingToken ?? crypto.randomUUID();
 
     const { repository, variantLookup } = createCartDeps();
     const data = await new AddToCartUseCase(repository, variantLookup).execute(
-      { sessionToken },
+      { customerId: authUser?.userId ?? null, sessionToken },
       body,
     );
 
     const response = NextResponse.json({ data }, { status: 201 });
-    if (!existingToken) {
+    if (!authUser && !existingToken && sessionToken) {
       attachCartSessionCookie(response, sessionToken);
     }
     return response;

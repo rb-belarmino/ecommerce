@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { buildCombinationKey } from '../src/modules/catalog/domain/variant-matrix';
+import { ScryptPasswordHasherAdapter } from '../src/modules/customers/infrastructure/scrypt-password-hasher.adapter';
 
 const connectionString = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
 if (!connectionString) {
@@ -223,6 +224,35 @@ async function main() {
       },
     });
   }
+
+  const hasher = new ScryptPasswordHasherAdapter();
+  const adminHash = await hasher.hash('Admin1234!');
+  const customerHash = await hasher.hash('Cliente1234!');
+
+  await prisma.user.upsert({
+    where: { email: 'admin@lojavariavel.com' },
+    update: {},
+    create: {
+      name: 'Administrador',
+      email: 'admin@lojavariavel.com',
+      passwordHash: adminHash,
+      role: 'ADMIN',
+      marketingOptIn: false,
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: 'cliente@lojavariavel.com' },
+    update: {},
+    create: {
+      name: 'Cliente Exemplo',
+      email: 'cliente@lojavariavel.com',
+      passwordHash: customerHash,
+      phone: '11999999999',
+      role: 'CUSTOMER',
+      marketingOptIn: true,
+    },
+  });
 
   console.log('Seed concluído com sucesso.');
 }
