@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum AttributeDisplayType {
+  TEXT
+  COLOR_SWATCH
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  parentId    String?
+  parent      Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryHierarchy")
+  isActive    Boolean    @default(true)
+  products    Product[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([parentId])
+  @@index([isActive])
+}
+
+model Attribute {
+  id          String               @id @default(cuid())
+  name        String
+  slug        String               @unique
+  displayType AttributeDisplayType @default(TEXT)
+  values      AttributeValue[]
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+}
+
+model AttributeValue {
+  id          String                        @id @default(cuid())
+  attributeId String
+  attribute   Attribute                     @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  value       String
+  slug        String
+  colorHex    String?
+  variants    ProductVariantAttributeValue[]
+
+  @@unique([attributeId, slug])
+  @@index([attributeId])
+}
+
+model Product {
+  id          String           @id @default(cuid())
+  title       String
+  slug        String           @unique
+  description String
+  status      ProductStatus    @default(DRAFT)
+  categoryId  String
+  category    Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants    ProductVariant[]
+  images      ProductImage[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([categoryId])
+  @@index([status])
+}
+
+model ProductVariant {
+  id              String                        @id @default(cuid())
+  productId       String
+  product         Product                       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku             String                        @unique
+  combinationKey  String
+  priceCents      Int
+  promoPriceCents Int?
+  weightGrams     Int
+  heightCm        Int
+  widthCm         Int
+  lengthCm        Int
+  isActive        Boolean                       @default(true)
+  attributeValues ProductVariantAttributeValue[]
+  images          ProductImage[]
+  createdAt       DateTime                      @default(now())
+  updatedAt       DateTime                      @updatedAt
+
+  @@unique([productId, combinationKey])
+  @@index([productId, isActive])
+}
+
+model ProductVariantAttributeValue {
+  variantId        String
+  variant          ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  attributeValueId String
+  attributeValue   AttributeValue @relation(fields: [attributeValueId], references: [id], onDelete: Restrict)
+
+  @@id([variantId, attributeValueId])
+  @@index([attributeValueId])
+}
+
+model ProductImage {
+  id        String          @id @default(cuid())
+  productId String
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  url       String
+  altText   String?
+  sortOrder Int             @default(0)
+  isPrimary Boolean         @default(false)
+
+  @@index([productId])
+  @@index([variantId])
+}

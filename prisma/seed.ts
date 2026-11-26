@@ -1,0 +1,203 @@
+import { PrismaClient } from '@prisma/client';
+import { buildCombinationKey } from '../src/modules/catalog/domain/variant-matrix';
+
+const prisma = new PrismaClient();
+
+async function main() {
+  const roupas = await prisma.category.upsert({
+    where: { slug: 'roupas' },
+    update: {},
+    create: { name: 'Roupas', slug: 'roupas', description: 'Vestuário geral' },
+  });
+
+  const camisetas = await prisma.category.upsert({
+    where: { slug: 'camisetas' },
+    update: {},
+    create: {
+      name: 'Camisetas',
+      slug: 'camisetas',
+      description: 'Camisetas básicas e estampadas',
+      parentId: roupas.id,
+    },
+  });
+
+  const acessorios = await prisma.category.upsert({
+    where: { slug: 'acessorios' },
+    update: {},
+    create: { name: 'Acessórios', slug: 'acessorios', description: 'Canecas e acessórios' },
+  });
+
+  const corAttr = await prisma.attribute.upsert({
+    where: { slug: 'cor' },
+    update: {},
+    create: {
+      name: 'Cor',
+      slug: 'cor',
+      displayType: 'COLOR_SWATCH',
+      values: {
+        create: [
+          { value: 'Azul', slug: 'azul', colorHex: '#1E40AF' },
+          { value: 'Preto', slug: 'preto', colorHex: '#111827' },
+        ],
+      },
+    },
+    include: { values: true },
+  });
+
+  const tamAttr = await prisma.attribute.upsert({
+    where: { slug: 'tamanho' },
+    update: {},
+    create: {
+      name: 'Tamanho',
+      slug: 'tamanho',
+      displayType: 'TEXT',
+      values: {
+        create: [
+          { value: 'P', slug: 'p' },
+          { value: 'M', slug: 'm' },
+          { value: 'G', slug: 'g' },
+        ],
+      },
+    },
+    include: { values: true },
+  });
+
+  const azul = corAttr.values.find((v) => v.slug === 'azul')!;
+  const preto = corAttr.values.find((v) => v.slug === 'preto')!;
+  const tamP = tamAttr.values.find((v) => v.slug === 'p')!;
+  const tamM = tamAttr.values.find((v) => v.slug === 'm')!;
+
+  const existingCamiseta = await prisma.product.findUnique({
+    where: { slug: 'camiseta-basica-algodao' },
+  });
+
+  if (!existingCamiseta) {
+    await prisma.product.create({
+      data: {
+        title: 'Camiseta Básica Algodão',
+        slug: 'camiseta-basica-algodao',
+        description: 'Camiseta 100% algodão penteado com corte confortável.',
+        status: 'ACTIVE',
+        categoryId: camisetas.id,
+        images: {
+          create: [
+            {
+              url: 'https://placehold.co/600x600/e2e8f0/1e293b?text=Camiseta+Algodao',
+              altText: 'Camiseta Básica Algodão',
+              sortOrder: 0,
+              isPrimary: true,
+            },
+          ],
+        },
+        variants: {
+          create: [
+            {
+              sku: 'CAM-AZU-P',
+              combinationKey: buildCombinationKey([azul.id, tamP.id]),
+              priceCents: 8990,
+              promoPriceCents: 7990,
+              weightGrams: 200,
+              heightCm: 4,
+              widthCm: 25,
+              lengthCm: 30,
+              isActive: true,
+              attributeValues: {
+                create: [{ attributeValueId: azul.id }, { attributeValueId: tamP.id }],
+              },
+            },
+            {
+              sku: 'CAM-AZU-M',
+              combinationKey: buildCombinationKey([azul.id, tamM.id]),
+              priceCents: 8990,
+              weightGrams: 220,
+              heightCm: 4,
+              widthCm: 26,
+              lengthCm: 32,
+              isActive: true,
+              attributeValues: {
+                create: [{ attributeValueId: azul.id }, { attributeValueId: tamM.id }],
+              },
+            },
+            {
+              sku: 'CAM-PRT-P',
+              combinationKey: buildCombinationKey([preto.id, tamP.id]),
+              priceCents: 9490,
+              weightGrams: 200,
+              heightCm: 4,
+              widthCm: 25,
+              lengthCm: 30,
+              isActive: false,
+              attributeValues: {
+                create: [{ attributeValueId: preto.id }, { attributeValueId: tamP.id }],
+              },
+            },
+            {
+              sku: 'CAM-PRT-M',
+              combinationKey: buildCombinationKey([preto.id, tamM.id]),
+              priceCents: 9490,
+              weightGrams: 220,
+              heightCm: 4,
+              widthCm: 26,
+              lengthCm: 32,
+              isActive: true,
+              attributeValues: {
+                create: [{ attributeValueId: preto.id }, { attributeValueId: tamM.id }],
+              },
+            },
+          ],
+        },
+      },
+    });
+  }
+
+  const existingCaneca = await prisma.product.findUnique({
+    where: { slug: 'caneca-ceramica-350ml' },
+  });
+
+  if (!existingCaneca) {
+    await prisma.product.create({
+      data: {
+        title: 'Caneca Cerâmica 350ml',
+        slug: 'caneca-ceramica-350ml',
+        description: 'Caneca minimalista de cerâmica resistente.',
+        status: 'ACTIVE',
+        categoryId: acessorios.id,
+        images: {
+          create: [
+            {
+              url: 'https://placehold.co/600x600/f1f5f9/0f172a?text=Caneca+350ml',
+              altText: 'Caneca Cerâmica 350ml',
+              sortOrder: 0,
+              isPrimary: true,
+            },
+          ],
+        },
+        variants: {
+          create: [
+            {
+              sku: 'CAN-CER-350',
+              combinationKey: buildCombinationKey([]),
+              priceCents: 4990,
+              weightGrams: 380,
+              heightCm: 10,
+              widthCm: 12,
+              lengthCm: 12,
+              isActive: true,
+            },
+          ],
+        },
+      },
+    });
+  }
+
+  console.log('Seed concluído com sucesso.');
+}
+
+main()
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
