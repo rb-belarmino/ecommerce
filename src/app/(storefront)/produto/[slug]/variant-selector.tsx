@@ -1,6 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { useCart } from '@/app/(storefront)/_components/cart-provider';
+import type { CartSummary } from '@/modules/cart/domain/entities';
 import type { ProductDetailDTO } from '@/modules/catalog/application/get-product-by-slug.use-case';
 import { formatBrlFromCents } from '@/shared/utils/money';
 
@@ -9,8 +12,13 @@ interface VariantSelectorProps {
 }
 
 export function VariantSelector({ product }: VariantSelectorProps) {
+  const { setCart } = useCart();
   const [selectedByAttr, setSelectedByAttr] = useState<Record<string, string>>({});
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [isAdding, setIsAdding] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
+    null,
+  );
 
   const selectedVariant = useMemo(() => {
     if (product.autoSelectVariantId) {
@@ -61,6 +69,7 @@ export function VariantSelector({ product }: VariantSelectorProps) {
 
   function handleSelect(attrId: string, valueId: string) {
     setActiveImageIdx(0);
+    setFeedback(null);
     setSelectedByAttr((prev) => {
       if (prev[attrId] === valueId) {
         const next = { ...prev };
@@ -72,6 +81,43 @@ export function VariantSelector({ product }: VariantSelectorProps) {
   }
 
   const canBuy = Boolean(selectedVariant && selectedVariant.isAvailable);
+
+  async function handleAddToCart() {
+    if (!selectedVariant || !selectedVariant.isAvailable || isAdding) return;
+    setIsAdding(true);
+    setFeedback(null);
+
+    try {
+      const res = await fetch('/api/cart/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ variantId: selectedVariant.id, quantity: 1 }),
+      });
+      const json = (await res.json()) as {
+        data?: CartSummary;
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.data) {
+        setFeedback({
+          type: 'error',
+          message: json.error?.message ?? 'Não foi possível adicionar ao carrinho.',
+        });
+        return;
+      }
+      setCart(json.data);
+      setFeedback({
+        type: 'success',
+        message: 'Produto adicionado ao carrinho!',
+      });
+    } catch {
+      setFeedback({
+        type: 'error',
+        message: 'Erro de conexão ao adicionar ao carrinho.',
+      });
+    } finally {
+      setIsAdding(false);
+    }
+  }
 
   return (
     <div className="grid gap-8 md:grid-cols-2">
@@ -234,20 +280,44 @@ export function VariantSelector({ product }: VariantSelectorProps) {
         )}
 
         {/* CTA de Compra */}
-        <div className="pt-2">
+        <div className="space-y-3 pt-2">
           <button
             type="button"
-            disabled={!canBuy}
+            disabled={!canBuy || isAdding}
+            onClick={handleAddToCart}
             className="w-full rounded-xl bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
           >
-            {!product.isAvailable
-              ? 'Produto Indisponível'
-              : !selectedVariant
-                ? 'Selecione as opções acima'
-                : !selectedVariant.isAvailable
-                  ? 'Combinação Indisponível'
-                  : 'Adicionar ao Carrinho'}
+            {isAdding
+              ? 'Adicionando...'
+              : !product.isAvailable
+                ? 'Produto Indisponível'
+                : !selectedVariant
+                  ? 'Selecione as opções acima'
+                  : !selectedVariant.isAvailable
+                    ? 'Combinação Indisponível'
+                    : 'Adicionar ao Carrinho'}
           </button>
+
+          {feedback && (
+            <div
+              role="status"
+              className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
+                feedback.type === 'success'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                  : 'border-rose-200 bg-rose-50 text-rose-800'
+              }`}
+            >
+              <span>{feedback.message}</span>
+              {feedback.type === 'success' && (
+                <Link
+                  href="/carrinho"
+                  className="font-semibold underline underline-offset-2 hover:text-emerald-950"
+                >
+                  Ver carrinho
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
