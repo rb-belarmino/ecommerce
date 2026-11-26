@@ -10,29 +10,29 @@
 
 ## Stock Model & Invariants
 
-- [ ] CHK001 - As invariantes de saldo (`onHand >= 0`, `reserved >= 0`, `reserved <= onHand` e `available = onHand - reserved`) estão claramente definidas em todos os requisitos e no modelo de dados? [Clarity, Spec §FR-001, Spec §FR-002, Data Model]
-- [ ] CHK002 - O comportamento padrão para variantes sem `StockItem` inicializado (saldo disponível = 0 / indisponível) está explicitado? [Completeness, Spec §Edge Cases]
-- [ ] CHK003 - A regra que impede ajustes manuais negativos abaixo do saldo atualmente reservado está livre de ambiguidades? [Clarity, Spec §FR-008]
+- [x] CHK001 - As invariantes de saldo (`onHand >= 0`, `reserved >= 0`, `reserved <= onHand` e `available = onHand - reserved`) estão claramente definidas em todos os requisitos e no modelo de dados? [Clarity, Spec §FR-001, Spec §FR-002, Data Model]
+- [x] CHK002 - O comportamento padrão para variantes sem `StockItem` inicializado (saldo disponível = 0 / indisponível) está explicitado? [Completeness, Spec §Edge Cases]
+- [x] CHK003 - A regra que impede ajustes manuais negativos abaixo do saldo atualmente reservado está livre de ambiguidades? [Clarity, Spec §FR-008]
 
 ## Concurrency, Reservations & Idempotency
 
-- [ ] CHK004 - Os requisitos de atomicidade tudo-ou-nada para reservas multi-SKU sob requisições concorrentes estão especificados de forma mensurável? [Measurability, Spec §FR-004, Spec §SC-001, Spec §SC-002]
-- [ ] CHK005 - A idempotência de criação de reserva por `referenceId` (retornar reserva ativa existente sem duplicar bloqueio) está consistente entre a Spec e a Pesquisa/Plano? [Consistency, Spec §Clarifications, Spec §FR-004, Research]
-- [ ] CHK006 - A idempotência de confirmação (`confirm`) e liberação (`release`) para reservas já finalizadas está claramente definida? [Completeness, Spec §FR-005, Spec §Edge Cases]
-- [ ] CHK007 - A estratégia híbrida de expiração de reservas (sob demanda antes de leituras/reservas + limpeza em lote) está completamente especificada? [Completeness, Spec §Clarifications, Spec §Edge Cases]
-- [ ] CHK008 - O prazo padrão de expiração (`900` segundos) e a possibilidade de TTL customizado estão documentados? [Clarity, Spec §Assumptions, Contracts]
+- [x] CHK004 - Os requisitos de atomicidade tudo-ou-nada para reservas multi-SKU sob requisições concorrentes estão especificados de forma mensurável? [Measurability, Spec §FR-004, Spec §SC-001, Spec §SC-002]
+- [x] CHK005 - A idempotência de criação de reserva por `referenceId` (retornar reserva ativa existente sem duplicar bloqueio) está consistente entre a Spec e a Pesquisa/Plano? [Consistency, Spec §Clarifications, Spec §FR-004, Research]
+- [x] CHK006 - A idempotência de confirmação (`confirm`) e liberação (`release`) para reservas já finalizadas está claramente definida? [Completeness, Spec §FR-005, Spec §Edge Cases]
+- [x] CHK007 - A estratégia híbrida de expiração de reservas (sob demanda antes de leituras/reservas + limpeza em lote) está completamente especificada? [Completeness, Spec §Clarifications, Spec §Edge Cases]
+- [x] CHK008 - O prazo padrão de expiração (`900` segundos) e a possibilidade de TTL customizado estão documentados? [Clarity, Spec §Assumptions, Contracts]
 
 ## Movements, Low Stock & Catalog Integration
 
-- [ ] CHK009 - Todos os tipos de movimentação auditável (`INBOUND`, `OUTBOUND`, `ADJUSTMENT`, `RESERVE`, `RELEASE`, `CONFIRM`, `REFUND`) e seus campos obrigatórios estão consistentes entre a Spec e o Data Model? [Consistency, Spec §FR-007, Data Model]
-- [ ] CHK010 - A regra de estoque baixo (`available <= lowStockThreshold` com `available > 0`) e o aviso `"Restam X unidades"` na PDP estão claramente especificados? [Clarity, Spec §FR-009, Data Model]
-- [ ] CHK011 - A invalidação imediata do cache do catálogo quando um SKU cruza a fronteira `0 ↔ >0` está consistente entre Spec e Plano? [Consistency, Spec §FR-003, Plan]
-- [ ] CHK012 - O desacoplamento entre `inventory` e `catalog` via `VariantAvailabilityPort` e `CatalogCacheInvalidatorPort` respeita o Princípio I e V da Constitution? [Consistency, Constitution §I, Constitution §V, Plan]
+- [x] CHK009 - Todos os tipos de movimentação auditável (`INBOUND`, `OUTBOUND`, `ADJUSTMENT`, `RESERVE`, `RELEASE`, `CONFIRM`, `REFUND`) e seus campos obrigatórios estão consistentes entre a Spec e o Data Model? [Consistency, Spec §FR-007, Data Model]
+- [x] CHK010 - A regra de estoque baixo (`available <= lowStockThreshold` com `available > 0`) e o aviso `"Restam X unidades"` na PDP estão claramente especificados? [Clarity, Spec §FR-009, Data Model]
+- [x] CHK011 - A invalidação imediata do cache do catálogo quando um SKU cruza a fronteira `0 ↔ >0` está consistente entre Spec e Plano? [Consistency, Spec §FR-003, Plan]
+- [x] CHK012 - O desacoplamento entre `inventory` e `catalog` via `VariantAvailabilityPort` e `CatalogCacheInvalidatorPort` respeita o Princípio I e V da Constitution? [Consistency, Constitution §I, Constitution §V, Plan]
 
 ## API Contracts & Error Handling
 
-- [ ] CHK013 - Todos os endpoints em `contracts/inventory-api.md` especificam validação de entrada (quantidades positivas, motivo obrigatório) e respostas de erro (`400`, `409`)? [Completeness, Contracts, Spec §Edge Cases]
-- [ ] CHK014 - O comportamento de estorno (`refund`) para pedidos previamente confirmados e cancelados está claramente diferenciado da liberação (`release`) de reservas não confirmadas? [Clarity, Spec §FR-005, Spec §FR-006, Contracts]
+- [x] CHK013 - Todos os endpoints em `contracts/inventory-api.md` especificam validação de entrada (quantidades positivas, motivo obrigatório) e respostas de erro (`400`, `409`)? [Completeness, Contracts, Spec §Edge Cases]
+- [x] CHK014 - O comportamento de estorno (`refund`) para pedidos previamente confirmados e cancelados está claramente diferenciado da liberação (`release`) de reservas não confirmadas? [Clarity, Spec §FR-005, Spec §FR-006, Contracts]
 
 ## Notes
 

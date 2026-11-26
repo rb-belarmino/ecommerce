@@ -25,33 +25,45 @@ export class ListProductsUseCase {
 
   async execute(filter: ListProductsFilter): Promise<PaginatedResult<ProductCardDTO>> {
     const result = await this.repository.listActiveProducts(filter);
+    const allVariants = result.items.flatMap((p) => p.variants);
 
-    const items: ProductCardDTO[] = await Promise.all(
-      result.items.map(async (product) => {
-        const availPairs = await Promise.all(
-          product.variants.map(async (v) => ({
-            id: v.id,
-            ok: await this.availability.isVariantAvailable(v),
-          })),
+    const detailsMap = this.availability.getAvailabilityDetails
+      ? await this.availability.getAvailabilityDetails(allVariants)
+      : Object.fromEntries(
+          await Promise.all(
+            allVariants.map(async (v) => [
+              v.id,
+              {
+                isAvailable: await this.availability.isVariantAvailable(v),
+                availableQuantity: null,
+                isLowStock: false,
+              },
+            ]),
+          ),
         );
-        const availableIds = new Set(availPairs.filter((p) => p.ok).map((p) => p.id));
-        const isAvailFn = (v: (typeof product.variants)[number]) => availableIds.has(v.id);
 
-        const images = resolveProductImages(product, null);
-        const primaryImage = images.find((i) => i.isPrimary) ?? images[0] ?? null;
-        const priceSummary = computePriceSummary(product.variants, isAvailFn);
+    const items: ProductCardDTO[] = result.items.map((product) => {
+      const availableIds = new Set(
+        product.variants
+          .filter((v) => detailsMap[v.id]?.isAvailable)
+          .map((v) => v.id),
+      );
+      const isAvailFn = (v: (typeof product.variants)[number]) => availableIds.has(v.id);
 
-        return {
-          id: product.id,
-          title: product.title,
-          slug: product.slug,
-          category: product.category,
-          primaryImage,
-          isAvailable: availableIds.size > 0,
-          priceSummary,
-        };
-      }),
-    );
+      const images = resolveProductImages(product, null);
+      const primaryImage = images.find((i) => i.isPrimary) ?? images[0] ?? null;
+      const priceSummary = computePriceSummary(product.variants, isAvailFn);
+
+      return {
+        id: product.id,
+        title: product.title,
+        slug: product.slug,
+        category: product.category,
+        primaryImage,
+        isAvailable: availableIds.size > 0,
+        priceSummary,
+      };
+    });
 
     return { ...result, items };
   }

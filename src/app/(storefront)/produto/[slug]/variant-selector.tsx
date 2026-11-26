@@ -130,13 +130,18 @@ export function VariantSelector({ product }: VariantSelectorProps) {
         {/* Preço */}
         <div>
           {selectedVariant ? (
-            <div className="flex items-baseline gap-3">
+            <div className="flex flex-wrap items-baseline gap-3">
               <span className="text-2xl font-bold text-slate-900">
                 {formatBrlFromCents(selectedVariant.effectivePriceCents)}
               </span>
               {selectedVariant.promoPriceCents !== null && (
                 <span className="text-sm text-slate-400 line-through">
                   {formatBrlFromCents(selectedVariant.priceCents)}
+                </span>
+              )}
+              {selectedVariant.isLowStock && selectedVariant.availableQuantity !== null && (
+                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                  Restam {selectedVariant.availableQuantity} unidade(s)
                 </span>
               )}
               <span className="ml-auto text-xs font-mono text-slate-500">

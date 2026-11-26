@@ -190,6 +190,32 @@ async function main() {
     });
   }
 
+  const variants = await prisma.productVariant.findMany({
+    select: { id: true, sku: true },
+  });
+
+  const stockDefaults: Record<string, { onHand: number; lowStockThreshold: number | null }> = {
+    'CAM-AZU-P': { onHand: 3, lowStockThreshold: 5 },
+    'CAM-AZU-M': { onHand: 20, lowStockThreshold: 5 },
+    'CAM-PRT-P': { onHand: 0, lowStockThreshold: 5 },
+    'CAM-PRT-M': { onHand: 10, lowStockThreshold: 5 },
+    'CAN-CER-350': { onHand: 15, lowStockThreshold: 3 },
+  };
+
+  for (const v of variants) {
+    const cfg = stockDefaults[v.sku] ?? { onHand: 10, lowStockThreshold: 3 };
+    await prisma.stockItem.upsert({
+      where: { variantId: v.id },
+      update: {},
+      create: {
+        variantId: v.id,
+        onHand: cfg.onHand,
+        reserved: 0,
+        lowStockThreshold: cfg.lowStockThreshold,
+      },
+    });
+  }
+
   console.log('Seed concluído com sucesso.');
 }
 
