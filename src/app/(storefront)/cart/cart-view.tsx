@@ -381,13 +381,22 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
           </p>
         )}
 
-        <button
-          type="button"
-          disabled={!cart.canCheckout}
-          className="w-full rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
-        >
-          Finalizar Compra (em breve na Spec 006)
-        </button>
+        {cart.canCheckout ? (
+          <Link
+            href="/checkout"
+            className="block w-full rounded-xl bg-slate-900 px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-slate-800"
+          >
+            Finalizar Compra
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className="w-full rounded-xl bg-slate-300 px-5 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed"
+          >
+            Finalizar Compra
+          </button>
+        )}
       </aside>
     </div>
   );

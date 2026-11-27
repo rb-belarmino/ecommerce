@@ -235,6 +235,7 @@ model User {
   role           UserRole             @default(CUSTOMER)
   addresses      Address[]
   resetTokens    PasswordResetToken[]
+  orders         Order[]
   createdAt      DateTime             @default(now())
   updatedAt      DateTime             @updatedAt
 }
@@ -287,4 +288,64 @@ model Coupon {
   isActive      Boolean    @default(true)
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+model Order {
+  id                     String      @id @default(cuid())
+  orderNumber            String      @unique
+  userId                 String?
+  user                   User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guestAccessToken       String      @unique
+  guestName              String
+  guestEmail             String
+  guestPhone             String?
+  status                 OrderStatus @default(PENDING_PAYMENT)
+  subtotalCents          Int
+  shippingCents          Int
+  discountCents          Int
+  totalCents             Int
+  couponCode             String?
+  shippingProvider       String
+  shippingService        String
+  shippingDeliveryDays   Int
+  trackingCode           String?
+  shippingRecipientName  String
+  shippingPostalCode     String
+  shippingStreet         String
+  shippingNumber         String
+  shippingComplement     String?
+  shippingNeighborhood   String
+  shippingCity           String
+  shippingState          String
+  items                  OrderItem[]
+  createdAt              DateTime    @default(now())
+  updatedAt              DateTime    @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model OrderItem {
+  id                String @id @default(cuid())
+  orderId           String
+  order             Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId         String
+  sku               String
+  productTitle      String
+  attributesSummary String
+  unitPriceCents    Int
+  quantity          Int
+  lineTotalCents    Int
+
+  @@index([orderId])
 }

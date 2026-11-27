@@ -1,16 +1,21 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { CustomerAddress, CustomerUser } from '@/modules/customers/domain/entities';
+import type { Order } from '@/modules/orders/domain/entities';
+import { formatBrlFromCents } from '@/shared/utils/money';
 import { useCart } from '../_components/cart-provider';
 
 export function AccountView({
   initialUser,
   initialAddresses,
+  initialOrders,
 }: {
   initialUser: CustomerUser;
   initialAddresses: CustomerAddress[];
+  initialOrders: Order[];
 }) {
   const router = useRouter();
   const { refreshCart } = useCart();
@@ -284,6 +289,34 @@ export function AccountView({
           </form>
         </section>
       </div>
+
+      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <h2 className="text-lg font-semibold text-slate-900">Meus Pedidos</h2>
+        {initialOrders.length === 0 ? (
+          <p className="text-sm text-slate-500">Você ainda não realizou nenhum pedido.</p>
+        ) : (
+          <div className="divide-y divide-slate-200 text-sm">
+            {initialOrders.map((ord) => (
+              <div key={ord.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <div>
+                  <Link
+                    href={`/orders/${ord.orderNumber}`}
+                    className="font-semibold text-slate-900 hover:underline"
+                  >
+                    {ord.orderNumber}
+                  </Link>
+                  <p className="text-xs text-slate-500">
+                    {ord.items.length} item(ns) · {ord.status}
+                  </p>
+                </div>
+                <span className="font-bold text-slate-900">
+                  {formatBrlFromCents(ord.totalCents)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
