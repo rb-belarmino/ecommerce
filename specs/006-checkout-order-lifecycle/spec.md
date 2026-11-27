@@ -8,6 +8,12 @@
 
 **Input**: User description: "Spec 006: Fluxo de checkout híbrido (visitante ou autenticado), endereço, frete, cupom, criação do pedido com snapshot imutável dos itens/variantes, reserva de estoque, máquina de estados do pedido e convite pós-compra para criar conta."
 
+## Clarifications
+
+### Session 2026-11-26
+
+- Q: Como o comprador visitante (*guest*) deve acessar com segurança a página `/orders/[orderNumber]` sem expor pedidos de terceiros? → A: Token aleatório (`guestAccessToken`) salvo em cookie HTTP-only no checkout e também aceito via `?token=...` para links externos.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Finalizar Compra no Checkout Híbrido com Snapshot Imutável (Priority: P1)
@@ -60,7 +66,7 @@ Após finalizar o pedido, o comprador é direcionado para `/orders/[orderNumber]
 - **Carrinho vazio ou com itens indisponíveis**: Tentativa de checkout deve ser bloqueada antes de criar pedido ou reservar estoque.
 - **Falha de estoque durante o checkout**: Se outro comprador reservar a última unidade milissegundos antes, o checkout deve falhar com erro claro (`INSUFFICIENT_STOCK`) sem criar pedido nem incrementar `usedCount` do cupom.
 - **Revalidação server-side de preços e frete**: Os valores de produtos, frete e desconto nunca devem ser confiados do cliente; o servidor recalcula tudo no momento do checkout.
-- **Acesso à página `/orders/[orderNumber]`**: Visitante acessa via token de acesso seguro (ex.: `?token=...` ou cookie de confirmação) e usuário autenticado acessa seus próprios pedidos sem expor pedidos de terceiros.
+- **Acesso à página `/orders/[orderNumber]`**: Visitante acessa com segurança via `guestAccessToken` gravado em cookie HTTP-only ao finalizar o checkout (e aceito opcionalmente via `?token=...`), enquanto cliente autenticado acessa seus próprios pedidos e `ADMIN` acessa qualquer pedido.
 
 ## Requirements *(mandatory)*
 
