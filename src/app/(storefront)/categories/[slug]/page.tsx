@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import {
   getCachedAttributes,
   getCachedCategories,
@@ -7,6 +8,21 @@ import { CatalogFilters } from '../../_components/catalog-filters';
 import { ProductCard } from '../../_components/product-card';
 
 export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const categories = await getCachedCategories();
+  const activeCategory = categories.find((c) => c.slug === slug);
+  const name = activeCategory?.name ?? 'Categoria';
+  return {
+    title: `${name} | Loja Variável`,
+    description: `Confira produtos da categoria ${name} na Loja Variável.`,
+  };
+}
 
 export default async function CategoryListingPage({
   params,

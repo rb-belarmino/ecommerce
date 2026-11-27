@@ -137,6 +137,44 @@ export class PrismaCatalogRepository implements CatalogRepositoryPort {
       };
     }
 
+    if (filter.query?.trim()) {
+      const q = filter.query.trim();
+      where.OR = [
+        { title: { contains: q, mode: 'insensitive' } },
+        { description: { contains: q, mode: 'insensitive' } },
+        { variants: { some: { sku: { contains: q, mode: 'insensitive' } } } },
+      ];
+    }
+
+    if (filter.sort === 'price_asc' || filter.sort === 'price_desc') {
+      const rows = await this.prisma.product.findMany({
+        where,
+        include: productInclude,
+        orderBy: { createdAt: 'desc' },
+      });
+      const mapped = rows.map(mapProduct);
+      const minEffectivePrice = (p: Product) => {
+        const activePrices = p.variants
+          .filter((v) => v.isActive)
+          .map((v) => v.promoPriceCents ?? v.priceCents);
+        return activePrices.length > 0 ? Math.min(...activePrices) : 0;
+      };
+      mapped.sort((a, b) =>
+        filter.sort === 'price_asc'
+          ? minEffectivePrice(a) - minEffectivePrice(b)
+          : minEffectivePrice(b) - minEffectivePrice(a),
+      );
+      const total = mapped.length;
+      const start = (filter.page - 1) * filter.pageSize;
+      return {
+        items: mapped.slice(start, start + filter.pageSize),
+        total,
+        page: filter.page,
+        pageSize: filter.pageSize,
+        totalPages: Math.ceil(total / filter.pageSize),
+      };
+    }
+
     const [total, rows] = await Promise.all([
       this.prisma.product.count({ where }),
       this.prisma.product.findMany({

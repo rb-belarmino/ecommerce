@@ -6,9 +6,13 @@ import type {
   ProductStatus,
 } from '../domain/entities';
 
+export type ProductSortOption = 'newest' | 'price_asc' | 'price_desc';
+
 export interface ListProductsFilter {
   categorySlug?: string;
   attributeValueSlugs?: string[];
+  query?: string;
+  sort?: ProductSortOption;
   page: number;
   pageSize: number;
 }

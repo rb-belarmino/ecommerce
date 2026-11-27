@@ -69,6 +69,30 @@ export class InMemoryCatalogRepository implements CatalogRepositoryPort {
       );
     }
 
+    if (filter.query?.trim()) {
+      const q = filter.query.trim().toLowerCase();
+      items = items.filter(
+        (p) =>
+          p.title.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.variants.some((v) => v.sku.toLowerCase().includes(q)),
+      );
+    }
+
+    if (filter.sort === 'price_asc' || filter.sort === 'price_desc') {
+      const minEffectivePrice = (p: Product) => {
+        const activePrices = p.variants
+          .filter((v) => v.isActive)
+          .map((v) => v.promoPriceCents ?? v.priceCents);
+        return activePrices.length > 0 ? Math.min(...activePrices) : 0;
+      };
+      items = [...items].sort((a, b) =>
+        filter.sort === 'price_asc'
+          ? minEffectivePrice(a) - minEffectivePrice(b)
+          : minEffectivePrice(b) - minEffectivePrice(a),
+      );
+    }
+
     const total = items.length;
     const totalPages = Math.ceil(total / filter.pageSize);
     const start = (filter.page - 1) * filter.pageSize;
@@ -258,6 +282,7 @@ export class InMemoryCatalogRepository implements CatalogRepositoryPort {
           p.variants.some((v) => v.sku.toLowerCase().includes(q)),
       );
     }
+
     const total = items.length;
     const totalPages = Math.ceil(total / filter.pageSize);
     const start = (filter.page - 1) * filter.pageSize;

@@ -69,6 +69,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             >
               Cupons
             </Link>
+            <Link
+              href="/admin/reviews"
+              className="rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+            >
+              Avaliações
+            </Link>
           </nav>
           <div className="mt-6 border-t border-slate-100 pt-3">
             <Link
