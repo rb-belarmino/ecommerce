@@ -34,15 +34,15 @@ export default async function AdminOrderDetailPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link href="/admin/orders" className="text-xs text-slate-500 hover:underline">
+      <div className="border-b border-[#ebebeb] pb-4">
+        <Link href="/admin/orders" className="text-xs text-[#6a6a6a] hover:text-[#222222] hover:underline">
           &larr; Voltar para pedidos
         </Link>
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-bold text-slate-900">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-[28px] font-bold leading-[1.4] text-[#222222]">
             Pedido <span className="font-mono">{order.orderNumber}</span>
           </h1>
-          <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-800">
+          <span className="rounded-full border border-[#dddddd] bg-[#f7f7f7] px-3.5 py-1 text-xs font-semibold text-[#222222]">
             Status atual: {order.status}
           </span>
         </div>
@@ -56,57 +56,63 @@ export default async function AdminOrderDetailPage({
       />
 
       <div className="grid gap-5 md:grid-cols-2">
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900">Cliente &amp; Entrega</h2>
-          <div className="mt-3 space-y-1 text-sm text-slate-700">
+        <section className="rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6">
+          <h2 className="text-base font-semibold text-[#222222]">Cliente &amp; Entrega</h2>
+          <div className="mt-3 space-y-1.5 text-sm text-[#3f3f3f]">
             <p>
-              <strong>Nome:</strong> {order.guestName}
+              <strong className="text-[#222222]">Nome:</strong> {order.guestName}
             </p>
             <p>
-              <strong>E-mail:</strong> {order.guestEmail}
+              <strong className="text-[#222222]">E-mail:</strong> {order.guestEmail}
             </p>
             {order.guestPhone && (
               <p>
-                <strong>Telefone:</strong> {order.guestPhone}
+                <strong className="text-[#222222]">Telefone:</strong> {order.guestPhone}
               </p>
             )}
             <p className="pt-2">
-              <strong>Endereço:</strong> {order.shippingStreet}, {order.shippingNumber}
+              <strong className="text-[#222222]">Endereço:</strong> {order.shippingStreet},{' '}
+              {order.shippingNumber}
               {order.shippingComplement ? ` (${order.shippingComplement})` : ''} —{' '}
               {order.shippingNeighborhood}, {order.shippingCity}/{order.shippingState} — CEP{' '}
               {order.shippingPostalCode}
             </p>
             <p>
-              <strong>Frete:</strong> {order.shippingProvider} ({order.shippingService}) —{' '}
-              {formatMoney(order.shippingCents)}
+              <strong className="text-[#222222]">Frete:</strong> {order.shippingProvider} (
+              {order.shippingService}) — {formatMoney(order.shippingCents)}
             </p>
             {order.trackingCode && (
               <p>
-                <strong>Código de Rastreio:</strong>{' '}
-                <span className="font-mono font-semibold">{order.trackingCode}</span>
+                <strong className="text-[#222222]">Código de Rastreio:</strong>{' '}
+                <span className="font-mono font-semibold text-[#222222]">{order.trackingCode}</span>
               </p>
             )}
           </div>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900">Resumo Financeiro &amp; Pagamentos</h2>
-          <div className="mt-3 space-y-1 text-sm text-slate-700">
+        <section className="rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6">
+          <h2 className="text-base font-semibold text-[#222222]">
+            Resumo Financeiro &amp; Pagamentos
+          </h2>
+          <div className="mt-3 space-y-1.5 text-sm text-[#3f3f3f]">
             <p>Subtotal: {formatMoney(order.subtotalCents)}</p>
             <p>Frete: {formatMoney(order.shippingCents)}</p>
             <p>Desconto: -{formatMoney(order.discountCents)}</p>
-            <p className="pt-1 text-base font-bold text-slate-900">
+            <p className="pt-1 text-base font-semibold text-[#222222]">
               Total: {formatMoney(order.totalCents)}
             </p>
           </div>
-          <div className="mt-4 border-t border-slate-100 pt-3">
-            <p className="text-xs font-semibold uppercase text-slate-500">Transações</p>
+          <div className="mt-4 border-t border-[#ebebeb] pt-3">
+            <p className="text-xs font-semibold uppercase text-[#6a6a6a]">Transações</p>
             {payments.length === 0 ? (
-              <p className="mt-1 text-xs text-slate-500">Nenhuma transação iniciada.</p>
+              <p className="mt-1 text-xs text-[#6a6a6a]">Nenhuma transação iniciada.</p>
             ) : (
               <ul className="mt-2 space-y-1.5 text-xs">
                 {payments.map((p) => (
-                  <li key={p.id} className="flex justify-between rounded bg-slate-50 px-2.5 py-1.5">
+                  <li
+                    key={p.id}
+                    className="flex justify-between rounded-lg bg-[#f7f7f7] px-3 py-2 text-[#222222]"
+                  >
                     <span>
                       {p.method} ({p.provider})
                     </span>
@@ -119,32 +125,37 @@ export default async function AdminOrderDetailPage({
         </section>
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-base font-semibold text-slate-900">Itens do Pedido</h2>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-xs text-slate-500">
+      <section className="space-y-4 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6">
+        <h2 className="text-base font-semibold text-[#222222]">Itens do Pedido</h2>
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Itens do pedido"
+          className="table-wrapper"
+        >
+          <table className="text-left text-sm">
+            <thead className="text-xs">
               <tr>
-                <th className="py-2 pr-4">Produto</th>
-                <th className="py-2 pr-4">SKU</th>
-                <th className="py-2 pr-4">Qtd</th>
-                <th className="py-2 pr-4">Unitário</th>
-                <th className="py-2 text-right">Subtotal</th>
+                <th className="px-4 py-3">Produto</th>
+                <th className="px-4 py-3">SKU</th>
+                <th className="px-4 py-3">Qtd</th>
+                <th className="px-4 py-3">Unitário</th>
+                <th className="px-4 py-3 text-right">Subtotal</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {order.items.map((item) => (
                 <tr key={item.id}>
-                  <td className="py-2.5 pr-4">
-                    <p className="font-medium text-slate-900">{item.productTitle}</p>
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-[#222222]">{item.productTitle}</p>
                     {item.attributesSummary && (
-                      <p className="text-xs text-slate-500">{item.attributesSummary}</p>
+                      <p className="text-xs text-[#6a6a6a]">{item.attributesSummary}</p>
                     )}
                   </td>
-                  <td className="py-2.5 pr-4 font-mono text-xs">{item.sku}</td>
-                  <td className="py-2.5 pr-4">{item.quantity}</td>
-                  <td className="py-2.5 pr-4">{formatMoney(item.unitPriceCents)}</td>
-                  <td className="py-2.5 text-right font-medium">
+                  <td className="px-4 py-3 font-mono text-xs text-[#6a6a6a]">{item.sku}</td>
+                  <td className="px-4 py-3 text-[#222222]">{item.quantity}</td>
+                  <td className="px-4 py-3 text-[#3f3f3f]">{formatMoney(item.unitPriceCents)}</td>
+                  <td className="px-4 py-3 text-right font-medium text-[#222222]">
                     {formatMoney(item.lineTotalCents)}
                   </td>
                 </tr>

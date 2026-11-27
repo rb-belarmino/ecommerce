@@ -11,10 +11,10 @@ export default async function AdminNewProductPage() {
   ]);
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Novo Produto</h1>
-        <p className="text-sm text-slate-600">
+    <div className="space-y-6">
+      <div className="border-b border-[#ebebeb] pb-4">
+        <h1 className="text-[28px] font-bold leading-[1.4] text-[#222222]">Novo Produto</h1>
+        <p className="text-sm text-[#6a6a6a]">
           Cadastre um produto simples ou gere automaticamente a matriz de variantes por atributos.
         </p>
       </div>

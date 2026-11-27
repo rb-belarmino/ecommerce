@@ -8,10 +8,12 @@ export default async function AdminCouponsPage() {
   const coupons = await repository.listAll();
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Cupons Promocionais</h1>
-        <p className="text-sm text-slate-600">
+    <div className="space-y-6">
+      <div className="border-b border-[#ebebeb] pb-4">
+        <h1 className="text-[28px] font-bold leading-[1.4] text-[#222222]">
+          Cupons Promocionais
+        </h1>
+        <p className="text-sm text-[#6a6a6a]">
           Crie campanhas de desconto e acompanhe o número de resgates.
         </p>
       </div>

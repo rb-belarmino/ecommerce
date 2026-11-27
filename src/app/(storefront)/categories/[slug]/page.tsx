@@ -52,7 +52,7 @@ export default async function CategoryListingPage({
   const activeCategory = categories.find((c) => c.slug === slug);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
+    <div className="grid gap-8 lg:grid-cols-[248px_1fr]">
       <CatalogFilters
         categories={categories}
         attributes={attributes}
@@ -61,22 +61,22 @@ export default async function CategoryListingPage({
         basePath={`/categories/${slug}`}
       />
 
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+      <section className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#ebebeb] pb-4">
+          <h1 className="text-[28px] font-bold leading-[1.4] text-[#222222]">
             {activeCategory ? activeCategory.name : 'Categoria'}
           </h1>
-          <span className="text-sm text-slate-500">
+          <span className="text-sm text-[#6a6a6a]">
             {productsResult.total} produto(s) encontrado(s)
           </span>
         </div>
 
         {productsResult.items.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
+          <div className="rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-12 text-center text-sm text-[#6a6a6a]">
             Nenhum produto encontrado nesta categoria.
           </div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {productsResult.items.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

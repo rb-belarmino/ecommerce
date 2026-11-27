@@ -114,37 +114,49 @@ export function EditProductForm({
   return (
     <div className="space-y-6">
       {message && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        <div
+          role="status"
+          className="rounded-lg border border-[#dddddd] bg-[#f7f7f7] px-4 py-3 text-sm text-[#222222]"
+        >
           {message}
         </div>
       )}
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div
+          role="alert"
+          className="rounded-lg border border-[#c13515]/30 bg-[#fff5f5] px-4 py-3 text-sm text-[#c13515]"
+        >
           {error}
         </div>
       )}
 
       <form
         onSubmit={handleSaveProduct}
-        className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+        className="space-y-5 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6"
       >
-        <h2 className="text-base font-semibold text-slate-900">Dados Gerais &amp; Variantes</h2>
+        <h2 className="text-base font-semibold text-[#222222]">Dados Gerais &amp; Variantes</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Título</label>
+            <label htmlFor="edit-title" className="block text-xs font-semibold text-[#6a6a6a]">
+              Título
+            </label>
             <input
+              id="edit-title"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="input-field-compact mt-1.5"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Status</label>
+            <label htmlFor="edit-status" className="block text-xs font-semibold text-[#6a6a6a]">
+              Status
+            </label>
             <select
+              id="edit-status"
               value={status}
               onChange={(e) => setStatus(e.target.value as ProductStatus)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="input-field-compact mt-1.5"
             >
               <option value="ACTIVE">Ativo</option>
               <option value="DRAFT">Rascunho</option>
@@ -152,11 +164,14 @@ export function EditProductForm({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Categoria</label>
+            <label htmlFor="edit-cat" className="block text-xs font-semibold text-[#6a6a6a]">
+              Categoria
+            </label>
             <select
+              id="edit-cat"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="input-field-compact mt-1.5"
             >
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
@@ -166,33 +181,37 @@ export function EditProductForm({
             </select>
           </div>
           <div className="md:col-span-2">
-            <label className="block text-xs font-semibold text-slate-700">Descrição</label>
+            <label htmlFor="edit-desc" className="block text-xs font-semibold text-[#6a6a6a]">
+              Descrição
+            </label>
             <textarea
+              id="edit-desc"
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="input-field mt-1.5 min-h-24"
             />
           </div>
         </div>
 
-        <div className="overflow-x-auto pt-2">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 text-slate-500">
+        <div tabIndex={0} role="region" aria-label="Tabela de variantes" className="table-wrapper">
+          <table className="text-left text-xs">
+            <thead>
               <tr>
-                <th className="py-2 pr-2">SKU</th>
-                <th className="py-2 pr-2">Atributos</th>
-                <th className="py-2 pr-2">Preço (R$)</th>
-                <th className="py-2 pr-2">Ativa</th>
+                <th className="px-3 py-2.5">SKU</th>
+                <th className="px-3 py-2.5">Atributos</th>
+                <th className="px-3 py-2.5">Preço (R$)</th>
+                <th className="px-3 py-2.5">Ativa</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {variants.map((v, idx) => (
                 <tr key={v.id}>
-                  <td className="py-2 pr-2 font-mono">{v.sku}</td>
-                  <td className="py-2 pr-2">{v.label}</td>
-                  <td className="py-2 pr-2">
+                  <td className="px-3 py-2.5 font-mono text-[#222222]">{v.sku}</td>
+                  <td className="px-3 py-2.5 text-[#3f3f3f]">{v.label}</td>
+                  <td className="px-3 py-2.5">
                     <input
+                      aria-label={`Preço de ${v.sku}`}
                       value={v.priceReais}
                       onChange={(e) =>
                         setVariants((prev) =>
@@ -201,12 +220,13 @@ export function EditProductForm({
                           ),
                         )
                       }
-                      className="w-24 rounded border border-slate-300 px-2 py-1"
+                      className="input-field-compact w-24 text-xs"
                     />
                   </td>
-                  <td className="py-2 pr-2">
+                  <td className="px-3 py-2.5">
                     <input
                       type="checkbox"
+                      aria-label={`Ativar ${v.sku}`}
                       checked={v.isActive}
                       onChange={(e) =>
                         setVariants((prev) =>
@@ -215,6 +235,7 @@ export function EditProductForm({
                           ),
                         )
                       }
+                      className="h-4 w-4 accent-[#ff385c]"
                     />
                   </td>
                 </tr>
@@ -224,18 +245,14 @@ export function EditProductForm({
         </div>
 
         <div className="flex justify-end">
-          <button
-            type="submit"
-            disabled={saving}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
-          >
+          <button type="submit" disabled={saving} className="btn-primary-sm">
             {saving ? 'Salvando...' : 'Salvar Alterações'}
           </button>
         </div>
       </form>
 
-      <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-base font-semibold text-slate-900">Ajuste Manual de Estoque</h2>
+      <section className="space-y-4 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6">
+        <h2 className="text-base font-semibold text-[#222222]">Ajuste Manual de Estoque</h2>
         <div className="space-y-3">
           {variants.map((v) => {
             const stock = stockMap[v.id] ?? { available: 0, reserved: 0 };
@@ -243,18 +260,19 @@ export function EditProductForm({
             return (
               <div
                 key={v.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50 p-3 text-sm"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#ebebeb] bg-[#f7f7f7] p-3.5 text-sm"
               >
                 <div>
-                  <p className="font-mono text-xs font-semibold text-slate-900">{v.sku}</p>
-                  <p className="text-xs text-slate-600">
-                    Disponível: <strong>{stock.available}</strong> | Reservado:{' '}
-                    <strong>{stock.reserved}</strong>
+                  <p className="font-mono text-xs font-semibold text-[#222222]">{v.sku}</p>
+                  <p className="text-xs text-[#6a6a6a]">
+                    Disponível: <strong className="text-[#222222]">{stock.available}</strong> |{' '}
+                    Reservado: <strong className="text-[#222222]">{stock.reserved}</strong>
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="number"
+                    aria-label={`Delta de estoque para ${v.sku}`}
                     placeholder="+10 ou -2"
                     value={adj.delta}
                     onChange={(e) =>
@@ -263,10 +281,11 @@ export function EditProductForm({
                         [v.id]: { ...adj, delta: e.target.value },
                       }))
                     }
-                    className="w-28 rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                    className="input-field-compact w-28 text-xs"
                   />
                   <input
                     type="text"
+                    aria-label={`Motivo do ajuste para ${v.sku}`}
                     placeholder="Motivo do ajuste"
                     value={adj.reason}
                     onChange={(e) =>
@@ -275,12 +294,12 @@ export function EditProductForm({
                         [v.id]: { ...adj, reason: e.target.value },
                       }))
                     }
-                    className="w-56 rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                    className="input-field-compact w-56 text-xs"
                   />
                   <button
                     type="button"
                     onClick={() => handleAdjustStock(v.id)}
-                    className="rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-600"
+                    className="btn-secondary-sm"
                   >
                     Aplicar Ajuste
                   </button>

@@ -48,11 +48,11 @@ export function AdminOrderActions({
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 className="text-base font-semibold text-slate-900">Ações Operacionais</h2>
+    <div className="space-y-4 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6">
+      <h2 className="text-base font-semibold text-[#222222]">Ações Operacionais</h2>
 
       {requiresManualRefund && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <div className="rounded-lg border border-[#c13515]/30 bg-[#fff5f5] px-4 py-3 text-sm text-[#c13515]">
           <strong>Atenção — Estorno Financeiro:</strong> Este pedido possuía pagamento aprovado.
           O estoque foi devolvido, mas lembre-se de processar ou confirmar o estorno no painel do
           Mercado Pago.
@@ -60,7 +60,10 @@ export function AdminOrderActions({
       )}
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+        <div
+          role="alert"
+          className="rounded-lg border border-[#c13515]/30 bg-[#fff5f5] px-4 py-2.5 text-sm text-[#c13515]"
+        >
           {error}
         </div>
       )}
@@ -71,7 +74,7 @@ export function AdminOrderActions({
             type="button"
             disabled={loading}
             onClick={() => transition('PREPARING')}
-            className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600 disabled:opacity-60"
+            className="btn-primary-sm"
           >
             Iniciar Separação (PREPARING)
           </button>
@@ -81,16 +84,17 @@ export function AdminOrderActions({
           <div className="flex flex-wrap items-center gap-2">
             <input
               type="text"
+              aria-label="Código de rastreio"
               placeholder="Código de rastreio (ex: BR123456789BR)"
               value={trackingCode}
               onChange={(e) => setTrackingCode(e.target.value)}
-              className="w-64 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="input-field-compact w-64"
             />
             <button
               type="button"
               disabled={loading}
               onClick={() => transition('SHIPPED', { trackingCode })}
-              className="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-600 disabled:opacity-60"
+              className="btn-primary-sm"
             >
               Marcar como Enviado (SHIPPED)
             </button>
@@ -102,7 +106,7 @@ export function AdminOrderActions({
             type="button"
             disabled={loading}
             onClick={() => transition('DELIVERED')}
-            className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 disabled:opacity-60"
+            className="btn-primary-sm"
           >
             Confirmar Entrega (DELIVERED)
           </button>
@@ -111,19 +115,20 @@ export function AdminOrderActions({
         {(currentStatus === 'PENDING_PAYMENT' ||
           currentStatus === 'PAID' ||
           currentStatus === 'PREPARING') && (
-          <div className="flex flex-wrap items-center gap-2 border-l border-slate-200 pl-3">
+          <div className="flex flex-wrap items-center gap-2 border-l border-[#dddddd] pl-3">
             <input
               type="text"
+              aria-label="Motivo do cancelamento"
               placeholder="Motivo do cancelamento"
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
-              className="w-56 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="input-field-compact w-56"
             />
             <button
               type="button"
               disabled={loading}
               onClick={() => transition('CANCELLED', { reason: cancelReason })}
-              className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100 disabled:opacity-60"
+              className="btn-secondary-sm border-[#c13515] text-[#c13515] hover:bg-[#fff5f5]"
             >
               Cancelar Pedido
             </button>
@@ -131,7 +136,7 @@ export function AdminOrderActions({
         )}
 
         {(currentStatus === 'DELIVERED' || currentStatus === 'CANCELLED') && (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-[#6a6a6a]">
             Este pedido está em estado final ({currentStatus}) e não possui novas transições.
           </p>
         )}

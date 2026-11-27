@@ -166,12 +166,11 @@ export function CheckoutView({ initialCart, user, savedAddresses }: CheckoutView
 
   if (!initialCart.canCheckout || initialCart.items.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
-        <h1 className="text-xl font-semibold text-slate-900">Carrinho indisponível para checkout</h1>
-        <Link
-          href="/cart"
-          className="mt-4 inline-block rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white"
-        >
+      <div className="rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-12 text-center">
+        <h1 className="text-[22px] font-medium tracking-[-0.44px] text-[#222222]">
+          Carrinho indisponível para checkout
+        </h1>
+        <Link href="/cart" className="btn-primary mt-6">
           Voltar para o carrinho
         </Link>
       </div>
@@ -183,92 +182,130 @@ export function CheckoutView({ initialCart, user, savedAddresses }: CheckoutView
   const totalCents = Math.max(0, initialCart.subtotalCents + shippingCents - discountCents);
 
   return (
-    <form onSubmit={handlePlaceOrder} className="grid gap-8 lg:grid-cols-[1fr_360px]">
+    <form
+      onSubmit={handlePlaceOrder}
+      className="grid gap-8 lg:grid-cols-[1fr_380px] lg:items-start"
+    >
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-slate-900">Finalizar Compra</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-[28px] font-bold leading-[1.4] text-[#222222]">Finalizar Compra</h1>
           {!user && (
-            <Link href="/login" className="text-xs font-medium text-slate-600 hover:underline">
+            <Link
+              href="/login"
+              className="text-sm font-medium text-[#222222] underline underline-offset-2"
+            >
               Já tem conta? Entrar
             </Link>
           )}
         </div>
 
         {submitError && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          <div
+            role="alert"
+            className="rounded-lg border border-[#c13515]/30 bg-[#fff5f5] px-4 py-3 text-sm text-[#c13515]"
+          >
             {submitError}
           </div>
         )}
 
         {/* Contato */}
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-slate-900">1. Seus dados</h2>
+        <section className="space-y-4 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6">
+          <h2 className="text-[20px] font-semibold leading-[1.2] tracking-[-0.18px] text-[#222222]">
+            1. Seus dados
+          </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-slate-700">Nome completo</label>
+              <label htmlFor="checkout-name" className="block text-sm font-medium text-[#6a6a6a]">
+                Nome completo
+              </label>
               <input
+                id="checkout-name"
+                name="name"
+                autoComplete="name"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field mt-1.5"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700">E-mail</label>
+              <label htmlFor="checkout-email" className="block text-sm font-medium text-[#6a6a6a]">
+                E-mail
+              </label>
               <input
+                id="checkout-email"
+                name="email"
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field mt-1.5"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-slate-700">
+              <label htmlFor="checkout-phone" className="block text-sm font-medium text-[#6a6a6a]">
                 WhatsApp (para avisos e rastreamento)
               </label>
               <input
+                id="checkout-phone"
+                name="phone"
                 type="tel"
+                autoComplete="tel"
                 placeholder="11999999999"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field mt-1.5"
               />
             </div>
           </div>
         </section>
 
         {/* Endereço */}
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-slate-900">2. Endereço de entrega</h2>
+        <section className="space-y-4 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6">
+          <h2 className="text-[20px] font-semibold leading-[1.2] tracking-[-0.18px] text-[#222222]">
+            2. Endereço de entrega
+          </h2>
 
           {savedAddresses.length > 0 && (
             <div className="space-y-2">
               {savedAddresses.map((addr) => (
                 <label
                   key={addr.id}
-                  className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm"
+                  className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3.5 text-sm transition ${
+                    selectedAddressId === addr.id
+                      ? 'border-[#222222] bg-[#f7f7f7]'
+                      : 'border-[#dddddd] hover:border-[#c1c1c1]'
+                  }`}
                 >
                   <input
                     type="radio"
                     name="savedAddress"
                     checked={selectedAddressId === addr.id}
                     onChange={() => setSelectedAddressId(addr.id)}
+                    className="accent-[#ff385c]"
                   />
-                  <span>
+                  <span className="text-[#222222]">
                     <strong>{addr.label}</strong> — {addr.street}, {addr.number} ({addr.city}/
                     {addr.state} · CEP {addr.postalCode})
                   </span>
                 </label>
               ))}
-              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm">
+              <label
+                className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3.5 text-sm transition ${
+                  selectedAddressId === 'NEW'
+                    ? 'border-[#222222] bg-[#f7f7f7]'
+                    : 'border-[#dddddd] hover:border-[#c1c1c1]'
+                }`}
+              >
                 <input
                   type="radio"
                   name="savedAddress"
                   checked={selectedAddressId === 'NEW'}
                   onChange={() => setSelectedAddressId('NEW')}
+                  className="accent-[#ff385c]"
                 />
-                <span>Usar outro endereço</span>
+                <span className="text-[#222222]">Usar outro endereço</span>
               </label>
             </div>
           )}
@@ -277,69 +314,83 @@ export function CheckoutView({ initialCart, user, savedAddresses }: CheckoutView
             <div className="grid gap-3 sm:grid-cols-2">
               <input
                 placeholder="Destinatário"
+                aria-label="Destinatário"
                 required
                 value={recipientName}
                 onChange={(e) => setRecipientName(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field"
               />
               <div className="flex gap-2">
                 <input
                   placeholder="CEP (01001000)"
+                  aria-label="CEP"
+                  autoComplete="postal-code"
+                  inputMode="numeric"
                   required
                   value={postalCode}
                   onChange={(e) => setPostalCode(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="input-field"
                 />
                 <button
                   type="button"
                   onClick={() => quoteShippingForCep(postalCode)}
-                  className="shrink-0 rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-white"
+                  className="btn-secondary-sm shrink-0 self-center"
                 >
                   Cotar
                 </button>
               </div>
               <input
                 placeholder="Rua / Avenida"
+                aria-label="Rua ou Avenida"
+                autoComplete="address-line1"
                 required
                 value={street}
                 onChange={(e) => setStreet(e.target.value)}
-                className="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field sm:col-span-2"
               />
               <input
                 placeholder="Número"
+                aria-label="Número"
                 required
                 value={number}
                 onChange={(e) => setNumber(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field"
               />
               <input
                 placeholder="Complemento (opcional)"
+                aria-label="Complemento"
+                autoComplete="address-line2"
                 value={complement}
                 onChange={(e) => setComplement(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field"
               />
               <input
                 placeholder="Bairro"
+                aria-label="Bairro"
                 required
                 value={neighborhood}
                 onChange={(e) => setNeighborhood(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field"
               />
               <div className="grid grid-cols-3 gap-2">
                 <input
                   placeholder="Cidade"
+                  aria-label="Cidade"
+                  autoComplete="address-level2"
                   required
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="input-field col-span-2"
                 />
                 <input
                   placeholder="UF"
+                  aria-label="UF"
+                  autoComplete="address-level1"
                   required
                   maxLength={2}
                   value={state}
                   onChange={(e) => setState(e.target.value)}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase"
+                  className="input-field uppercase"
                 />
               </div>
             </div>
@@ -347,12 +398,14 @@ export function CheckoutView({ initialCart, user, savedAddresses }: CheckoutView
         </section>
 
         {/* Frete */}
-        <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-slate-900">3. Opção de envio</h2>
-          {loadingShipping && <p className="text-sm text-slate-500">Calculando frete...</p>}
-          {shippingError && <p className="text-sm text-rose-600">{shippingError}</p>}
+        <section className="space-y-3 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6">
+          <h2 className="text-[20px] font-semibold leading-[1.2] tracking-[-0.18px] text-[#222222]">
+            3. Opção de envio
+          </h2>
+          {loadingShipping && <p className="text-sm text-[#6a6a6a]">Calculando frete...</p>}
+          {shippingError && <p className="text-sm text-[#c13515]">{shippingError}</p>}
           {quotes.length === 0 && !loadingShipping && (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-[#6a6a6a]">
               Informe seu CEP acima e clique em Cotar para ver as opções de frete.
             </p>
           )}
@@ -364,22 +417,27 @@ export function CheckoutView({ initialCart, user, savedAddresses }: CheckoutView
               return (
                 <label
                   key={`${q.provider}-${q.serviceCode}`}
-                  className={`flex cursor-pointer items-center justify-between rounded-lg border p-3 text-sm ${
-                    isSelected ? 'border-slate-900 bg-slate-50' : 'border-slate-200'
+                  className={`flex cursor-pointer items-center justify-between rounded-lg border p-3.5 text-sm transition ${
+                    isSelected
+                      ? 'border-[#222222] bg-[#f7f7f7]'
+                      : 'border-[#dddddd] hover:border-[#c1c1c1]'
                   }`}
                 >
-                  <span className="flex items-center gap-2">
+                  <span className="flex items-center gap-2 text-[#222222]">
                     <input
                       type="radio"
                       name="shippingQuote"
                       checked={isSelected}
                       onChange={() => setSelectedQuote(q)}
+                      className="accent-[#ff385c]"
                     />
                     <span>
                       <strong>{q.serviceName}</strong> — {q.deliveryDays} dia(s) úteis
                     </span>
                   </span>
-                  <span className="font-semibold">{formatBrlFromCents(q.priceCents)}</span>
+                  <span className="font-semibold text-[#222222]">
+                    {formatBrlFromCents(q.priceCents)}
+                  </span>
                 </label>
               );
             })}
@@ -388,58 +446,65 @@ export function CheckoutView({ initialCart, user, savedAddresses }: CheckoutView
       </div>
 
       {/* Resumo */}
-      <aside className="h-fit space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900">Resumo do Pedido</h2>
+      <aside className="shadow-float h-fit space-y-4 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6 lg:sticky lg:top-28">
+        <h2 className="text-[20px] font-semibold leading-[1.2] tracking-[-0.18px] text-[#222222]">
+          Resumo do Pedido
+        </h2>
 
-        <div className="space-y-2 border-b border-slate-200 pb-3 text-xs text-slate-600">
+        <div className="space-y-2 border-b border-[#ebebeb] pb-3 text-sm text-[#3f3f3f]">
           {initialCart.items.map((item) => (
-            <div key={item.variantId} className="flex justify-between">
+            <div key={item.variantId} className="flex justify-between gap-2">
               <span>
                 {item.quantity}x {item.productTitle}
               </span>
-              <span className="font-medium">{formatBrlFromCents(item.lineTotalCents)}</span>
+              <span className="font-medium text-[#222222]">
+                {formatBrlFromCents(item.lineTotalCents)}
+              </span>
             </div>
           ))}
         </div>
 
-        <div className="space-y-2 border-b border-slate-200 pb-3">
+        <div className="space-y-2 border-b border-[#ebebeb] pb-3">
           <div className="flex gap-2">
             <input
               placeholder="Cupom (ex.: BEMVINDO10)"
+              aria-label="Cupom de desconto"
               value={couponCode}
               onChange={(e) => setCouponCode(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs uppercase"
+              className="input-field-compact uppercase"
             />
             <button
               type="button"
               onClick={handleApplyCoupon}
-              className="shrink-0 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white"
+              className="btn-secondary-sm shrink-0"
             >
               Aplicar
             </button>
           </div>
-          {couponError && <p className="text-xs text-rose-600">{couponError}</p>}
+          {couponError && <p className="text-xs text-[#c13515]">{couponError}</p>}
           {appliedCoupon && (
-            <p className="text-xs text-emerald-700">Cupom {appliedCoupon.code} aplicado!</p>
+            <p className="text-xs font-medium text-[#222222]">
+              Cupom {appliedCoupon.code} aplicado!
+            </p>
           )}
         </div>
 
-        <div className="space-y-1.5 text-sm">
-          <div className="flex justify-between text-slate-600">
+        <div className="space-y-2 text-sm">
+          <div className="flex justify-between text-[#3f3f3f]">
             <span>Subtotal</span>
             <span>{formatBrlFromCents(initialCart.subtotalCents)}</span>
           </div>
-          <div className="flex justify-between text-slate-600">
+          <div className="flex justify-between text-[#3f3f3f]">
             <span>Frete</span>
             <span>{formatBrlFromCents(shippingCents)}</span>
           </div>
           {discountCents > 0 && (
-            <div className="flex justify-between text-emerald-700">
+            <div className="flex justify-between text-[#222222]">
               <span>Desconto</span>
               <span>-{formatBrlFromCents(discountCents)}</span>
             </div>
           )}
-          <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
+          <div className="flex justify-between border-t border-[#dddddd] pt-3 text-base font-semibold text-[#222222]">
             <span>Total</span>
             <span>{formatBrlFromCents(totalCents)}</span>
           </div>
@@ -448,7 +513,7 @@ export function CheckoutView({ initialCart, user, savedAddresses }: CheckoutView
         <button
           type="submit"
           disabled={submitting || !selectedQuote}
-          className="w-full rounded-xl bg-slate-900 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:bg-slate-300 disabled:text-slate-500"
+          className="btn-primary w-full"
         >
           {submitting ? 'Criando pedido...' : 'Confirmar Pedido'}
         </button>

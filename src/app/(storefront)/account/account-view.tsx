@@ -106,100 +106,109 @@ export function AccountView({
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#ebebeb] pb-5">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Minha Conta</h1>
-          <p className="text-sm text-slate-500">{user.email}</p>
+          <h1 className="text-[28px] font-bold leading-[1.4] text-[#222222]">Minha Conta</h1>
+          <p className="text-sm text-[#6a6a6a]">{user.email}</p>
         </div>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-        >
+        <button type="button" onClick={handleLogout} className="btn-secondary-sm">
           Sair
         </button>
       </div>
 
       {statusMsg && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">
+        <div
+          role="status"
+          className="rounded-lg border border-[#dddddd] bg-[#f7f7f7] px-4 py-3 text-sm text-[#222222]"
+        >
           {statusMsg}
         </div>
       )}
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <section className="rounded-xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-slate-900">Perfil</h2>
-          <form onSubmit={handleUpdateProfile} className="mt-4 space-y-4">
+        <section className="rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6">
+          <h2 className="text-[20px] font-semibold leading-[1.2] tracking-[-0.18px] text-[#222222]">
+            Perfil
+          </h2>
+          <form onSubmit={handleUpdateProfile} className="mt-5 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700">Nome</label>
+              <label htmlFor="profile-name" className="block text-sm font-medium text-[#6a6a6a]">
+                Nome
+              </label>
               <input
+                id="profile-name"
                 type="text"
+                autoComplete="name"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field mt-1.5"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700">WhatsApp</label>
+              <label htmlFor="profile-phone" className="block text-sm font-medium text-[#6a6a6a]">
+                WhatsApp
+              </label>
               <input
+                id="profile-phone"
                 type="tel"
+                autoComplete="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field mt-1.5"
               />
             </div>
-            <label className="flex items-center gap-2 text-sm text-slate-700">
+            <label className="flex items-center gap-2.5 text-sm text-[#3f3f3f]">
               <input
                 type="checkbox"
                 checked={marketingOptIn}
                 onChange={(e) => setMarketingOptIn(e.target.checked)}
+                className="h-4 w-4 accent-[#ff385c]"
               />
               Receber ofertas e novidades
             </label>
-            <button
-              type="submit"
-              className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-            >
+            <button type="submit" className="btn-primary-sm">
               Salvar perfil
             </button>
           </form>
         </section>
 
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-semibold text-slate-900">Endereços de Entrega</h2>
+        <section className="space-y-4 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6">
+          <h2 className="text-[20px] font-semibold leading-[1.2] tracking-[-0.18px] text-[#222222]">
+            Endereços de Entrega
+          </h2>
 
           {addresses.length === 0 ? (
-            <p className="text-sm text-slate-500">Nenhum endereço cadastrado.</p>
+            <p className="text-sm text-[#6a6a6a]">Nenhum endereço cadastrado.</p>
           ) : (
             <div className="space-y-3">
               {addresses.map((addr) => (
                 <div
                   key={addr.id}
-                  className="flex items-start justify-between rounded-lg border border-slate-200 p-3 text-sm"
+                  className="flex items-start justify-between rounded-lg border border-[#dddddd] p-4 text-sm"
                 >
-                  <div>
-                    <p className="font-semibold text-slate-900">
+                  <div className="space-y-0.5">
+                    <p className="font-semibold text-[#222222]">
                       {addr.label}{' '}
                       {addr.isDefault && (
-                        <span className="ml-2 rounded-full bg-slate-900 px-2 py-0.5 text-xs text-white">
+                        <span className="ml-2 rounded-full bg-[#222222] px-2.5 py-0.5 text-[11px] font-semibold text-[#ffffff]">
                           Padrão
                         </span>
                       )}
                     </p>
-                    <p className="text-slate-600">
+                    <p className="text-[#3f3f3f]">
                       {addr.street}, {addr.number} — {addr.neighborhood}
                     </p>
-                    <p className="text-slate-500">
+                    <p className="text-[#6a6a6a]">
                       {addr.city}/{addr.state} · CEP {addr.postalCode}
                     </p>
                   </div>
-                  <div className="flex flex-col items-end gap-1 text-xs">
+                  <div className="flex flex-col items-end gap-1.5 text-xs">
                     {!addr.isDefault && (
                       <button
                         type="button"
                         onClick={() => handleSetDefault(addr.id)}
-                        className="font-medium text-slate-700 hover:underline"
+                        className="font-medium text-[#222222] hover:underline"
                       >
                         Definir padrão
                       </button>
@@ -207,7 +216,7 @@ export function AccountView({
                     <button
                       type="button"
                       onClick={() => handleDeleteAddress(addr.id)}
-                      className="text-rose-600 hover:underline"
+                      className="font-medium text-[#c13515] hover:text-[#b32505] hover:underline"
                     >
                       Remover
                     </button>
@@ -217,99 +226,112 @@ export function AccountView({
             </div>
           )}
 
-          <form onSubmit={handleAddAddress} className="space-y-3 border-t border-slate-200 pt-4">
-            <h3 className="text-sm font-semibold text-slate-800">Novo endereço</h3>
-            <div className="grid grid-cols-2 gap-2">
+          <form
+            onSubmit={handleAddAddress}
+            className="space-y-3 border-t border-[#ebebeb] pt-5"
+          >
+            <h3 className="text-sm font-semibold text-[#222222]">Novo endereço</h3>
+            <div className="grid grid-cols-2 gap-2.5">
               <input
                 placeholder="Rótulo (Casa)"
+                aria-label="Rótulo do endereço"
                 required
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field-compact"
               />
               <input
                 placeholder="Destinatário"
+                aria-label="Destinatário"
                 required
                 value={recipientName}
                 onChange={(e) => setRecipientName(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field-compact"
               />
               <input
                 placeholder="CEP (01001000)"
+                aria-label="CEP"
+                autoComplete="postal-code"
+                inputMode="numeric"
                 required
                 value={postalCode}
                 onChange={(e) => setPostalCode(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field-compact"
               />
               <input
                 placeholder="Número"
+                aria-label="Número"
                 required
                 value={number}
                 onChange={(e) => setNumber(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field-compact"
               />
             </div>
             <input
               placeholder="Rua / Avenida"
+              aria-label="Rua ou Avenida"
+              autoComplete="address-line1"
               required
               value={street}
               onChange={(e) => setStreet(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="input-field-compact"
             />
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2.5">
               <input
                 placeholder="Bairro"
+                aria-label="Bairro"
                 required
                 value={neighborhood}
                 onChange={(e) => setNeighborhood(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field-compact"
               />
               <input
                 placeholder="Cidade"
+                aria-label="Cidade"
                 required
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="input-field-compact"
               />
               <input
                 placeholder="UF (SP)"
+                aria-label="UF"
                 required
                 maxLength={2}
                 value={state}
                 onChange={(e) => setState(e.target.value)}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase"
+                className="input-field-compact uppercase"
               />
             </div>
-            <button
-              type="submit"
-              className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-            >
+            <button type="submit" className="btn-primary-sm">
               Adicionar endereço
             </button>
           </form>
         </section>
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">Meus Pedidos</h2>
+      <section className="space-y-4 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6">
+        <h2 className="text-[20px] font-semibold leading-[1.2] tracking-[-0.18px] text-[#222222]">
+          Meus Pedidos
+        </h2>
         {initialOrders.length === 0 ? (
-          <p className="text-sm text-slate-500">Você ainda não realizou nenhum pedido.</p>
+          <p className="text-sm text-[#6a6a6a]">Você ainda não realizou nenhum pedido.</p>
         ) : (
-          <div className="divide-y divide-slate-200 text-sm">
+          <div className="divide-y divide-[#ebebeb] text-sm">
             {initialOrders.map((ord) => (
-              <div key={ord.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+              <div key={ord.id} className="flex flex-wrap items-center justify-between gap-2 py-3.5">
                 <div>
                   <Link
                     href={`/orders/${ord.orderNumber}`}
-                    className="font-semibold text-slate-900 hover:underline"
+                    className="font-semibold text-[#222222] hover:underline"
                   >
                     {ord.orderNumber}
                   </Link>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#6a6a6a]">
                     {ord.items.length} item(ns) · {ord.status}
                   </p>
                 </div>
-                <span className="font-bold text-slate-900">
+                <span className="font-semibold text-[#222222]">
                   {formatBrlFromCents(ord.totalCents)}
                 </span>
               </div>

@@ -184,39 +184,51 @@ export function NewProductForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div
+          role="alert"
+          className="rounded-lg border border-[#c13515]/30 bg-[#fff5f5] px-4 py-3 text-sm text-[#c13515]"
+        >
           {error}
         </div>
       )}
 
-      <div className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-2">
+      <div className="grid gap-4 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6 md:grid-cols-2">
         <div>
-          <label className="block text-xs font-semibold text-slate-700">Título</label>
+          <label htmlFor="prod-title" className="block text-xs font-semibold text-[#6a6a6a]">
+            Título
+          </label>
           <input
+            id="prod-title"
             required
             value={title}
             onChange={(e) => {
               setTitle(e.target.value);
               if (!slug) setSlug(slugify(e.target.value));
             }}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="input-field-compact mt-1.5"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700">Slug (URL)</label>
+          <label htmlFor="prod-slug" className="block text-xs font-semibold text-[#6a6a6a]">
+            Slug (URL)
+          </label>
           <input
+            id="prod-slug"
             required
             value={slug}
             onChange={(e) => setSlug(slugify(e.target.value))}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono"
+            className="input-field-compact mt-1.5 font-mono"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700">Categoria</label>
+          <label htmlFor="prod-cat" className="block text-xs font-semibold text-[#6a6a6a]">
+            Categoria
+          </label>
           <select
+            id="prod-cat"
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="input-field-compact mt-1.5"
           >
             {categories.map((cat) => (
               <option key={cat.id} value={cat.id}>
@@ -226,43 +238,52 @@ export function NewProductForm({
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700">Status</label>
+          <label htmlFor="prod-status" className="block text-xs font-semibold text-[#6a6a6a]">
+            Status
+          </label>
           <select
+            id="prod-status"
             value={status}
             onChange={(e) => setStatus(e.target.value as 'ACTIVE' | 'DRAFT')}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="input-field-compact mt-1.5"
           >
             <option value="ACTIVE">Ativo (publicado na loja)</option>
             <option value="DRAFT">Rascunho</option>
           </select>
         </div>
         <div className="md:col-span-2">
-          <label className="block text-xs font-semibold text-slate-700">Descrição</label>
+          <label htmlFor="prod-desc" className="block text-xs font-semibold text-[#6a6a6a]">
+            Descrição
+          </label>
           <textarea
+            id="prod-desc"
             required
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="input-field mt-1.5 min-h-24"
           />
         </div>
         <div className="md:col-span-2">
-          <label className="block text-xs font-semibold text-slate-700">
+          <label htmlFor="prod-img" className="block text-xs font-semibold text-[#6a6a6a]">
             URL da Imagem Principal (opcional)
           </label>
           <input
+            id="prod-img"
             type="url"
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
             placeholder="https://..."
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="input-field-compact mt-1.5"
           />
         </div>
       </div>
 
-      <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="space-y-4 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-slate-900">Variantes &amp; Estoque Inicial</h2>
+          <h2 className="text-base font-semibold text-[#222222]">
+            Variantes &amp; Estoque Inicial
+          </h2>
           <div className="flex gap-2 text-xs">
             <button
               type="button"
@@ -283,10 +304,10 @@ export function NewProductForm({
                   },
                 ]);
               }}
-              className={`rounded-lg px-3 py-1.5 font-medium ${
+              className={`rounded-full border px-3.5 py-1.5 font-medium transition ${
                 productMode === 'SIMPLE'
-                  ? 'bg-slate-900 text-white'
-                  : 'border border-slate-300 text-slate-700'
+                  ? 'border-[#222222] bg-[#222222] text-[#ffffff]'
+                  : 'border-[#dddddd] bg-[#ffffff] text-[#222222] hover:border-[#222222]'
               }`}
             >
               Produto Simples
@@ -294,10 +315,10 @@ export function NewProductForm({
             <button
               type="button"
               onClick={() => setProductMode('VARIABLE')}
-              className={`rounded-lg px-3 py-1.5 font-medium ${
+              className={`rounded-full border px-3.5 py-1.5 font-medium transition ${
                 productMode === 'VARIABLE'
-                  ? 'bg-slate-900 text-white'
-                  : 'border border-slate-300 text-slate-700'
+                  ? 'border-[#222222] bg-[#222222] text-[#ffffff]'
+                  : 'border-[#dddddd] bg-[#ffffff] text-[#222222] hover:border-[#222222]'
               }`}
             >
               Produto Variável (Matriz)
@@ -306,15 +327,15 @@ export function NewProductForm({
         </div>
 
         {productMode === 'VARIABLE' && (
-          <div className="space-y-3 rounded-lg border border-slate-100 bg-slate-50 p-4">
-            <p className="text-xs font-medium text-slate-600">
+          <div className="space-y-4 rounded-[14px] border border-[#ebebeb] bg-[#f7f7f7] p-5">
+            <p className="text-xs font-medium text-[#6a6a6a]">
               Selecione os valores de atributos e clique em gerar matriz:
             </p>
             <div className="grid gap-4 md:grid-cols-2">
               {attributes.map((attr) => (
                 <div key={attr.id}>
-                  <p className="text-xs font-semibold text-slate-800">{attr.name}</p>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  <p className="text-xs font-semibold text-[#222222]">{attr.name}</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
                     {attr.values.map((val) => {
                       const active = (selectedValues[attr.id] ?? []).includes(val.id);
                       return (
@@ -322,10 +343,10 @@ export function NewProductForm({
                           key={val.id}
                           type="button"
                           onClick={() => toggleAttrValue(attr.id, val.id)}
-                          className={`rounded-md border px-2.5 py-1 text-xs ${
+                          className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
                             active
-                              ? 'border-slate-900 bg-slate-900 text-white'
-                              : 'border-slate-300 bg-white text-slate-700'
+                              ? 'border-[#222222] bg-[#222222] text-[#ffffff]'
+                              : 'border-[#dddddd] bg-[#ffffff] text-[#222222] hover:border-[#222222]'
                           }`}
                         >
                           {val.value}
@@ -336,103 +357,106 @@ export function NewProductForm({
                 </div>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={handleGenerateMatrix}
-              className="rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-600"
-            >
+            <button type="button" onClick={handleGenerateMatrix} className="btn-secondary-sm">
               Gerar Matriz de Variantes
             </button>
           </div>
         )}
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 text-slate-500">
+        <div tabIndex={0} role="region" aria-label="Variantes do produto" className="table-wrapper">
+          <table className="text-left text-xs">
+            <thead>
               <tr>
-                <th className="py-2 pr-2">Combinação</th>
-                <th className="py-2 pr-2">SKU</th>
-                <th className="py-2 pr-2">Preço (R$)</th>
-                <th className="py-2 pr-2">Peso (g)</th>
-                <th className="py-2 pr-2">A×L×C (cm)</th>
-                <th className="py-2 pr-2">Estoque</th>
-                <th className="py-2"></th>
+                <th className="px-3 py-2.5">Combinação</th>
+                <th className="px-3 py-2.5">SKU</th>
+                <th className="px-3 py-2.5">Preço (R$)</th>
+                <th className="px-3 py-2.5">Peso (g)</th>
+                <th className="px-3 py-2.5">A×L×C (cm)</th>
+                <th className="px-3 py-2.5">Estoque</th>
+                <th className="px-3 py-2.5"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {variants.map((variant, idx) => (
                 <tr key={variant.key}>
-                  <td className="py-2 pr-2 font-medium text-slate-800">{variant.label}</td>
-                  <td className="py-2 pr-2">
+                  <td className="px-3 py-2.5 font-medium text-[#222222]">{variant.label}</td>
+                  <td className="px-3 py-2.5">
                     <input
                       required
+                      aria-label={`SKU de ${variant.label}`}
                       value={variant.sku}
                       onChange={(e) => updateVariant(idx, 'sku', e.target.value)}
-                      className="w-32 rounded border border-slate-300 px-2 py-1 font-mono"
+                      className="input-field-compact w-32 font-mono text-xs"
                     />
                   </td>
-                  <td className="py-2 pr-2">
+                  <td className="px-3 py-2.5">
                     <input
                       required
+                      aria-label={`Preço de ${variant.label}`}
                       value={variant.priceReais}
                       onChange={(e) => updateVariant(idx, 'priceReais', e.target.value)}
-                      className="w-20 rounded border border-slate-300 px-2 py-1"
+                      className="input-field-compact w-20 text-xs"
                     />
                   </td>
-                  <td className="py-2 pr-2">
+                  <td className="px-3 py-2.5">
                     <input
                       required
                       type="number"
                       min={1}
+                      aria-label={`Peso de ${variant.label}`}
                       value={variant.weightGrams}
                       onChange={(e) => updateVariant(idx, 'weightGrams', e.target.value)}
-                      className="w-16 rounded border border-slate-300 px-2 py-1"
+                      className="input-field-compact w-16 text-xs"
                     />
                   </td>
-                  <td className="py-2 pr-2">
+                  <td className="px-3 py-2.5">
                     <div className="flex gap-1">
                       <input
                         required
                         type="number"
                         min={1}
+                        aria-label={`Altura de ${variant.label}`}
                         value={variant.heightCm}
                         onChange={(e) => updateVariant(idx, 'heightCm', e.target.value)}
-                        className="w-12 rounded border border-slate-300 px-1 py-1"
+                        className="input-field-compact w-12 px-1.5 text-xs"
                       />
                       <input
                         required
                         type="number"
                         min={1}
+                        aria-label={`Largura de ${variant.label}`}
                         value={variant.widthCm}
                         onChange={(e) => updateVariant(idx, 'widthCm', e.target.value)}
-                        className="w-12 rounded border border-slate-300 px-1 py-1"
+                        className="input-field-compact w-12 px-1.5 text-xs"
                       />
                       <input
                         required
                         type="number"
                         min={1}
+                        aria-label={`Comprimento de ${variant.label}`}
                         value={variant.lengthCm}
                         onChange={(e) => updateVariant(idx, 'lengthCm', e.target.value)}
-                        className="w-12 rounded border border-slate-300 px-1 py-1"
+                        className="input-field-compact w-12 px-1.5 text-xs"
                       />
                     </div>
                   </td>
-                  <td className="py-2 pr-2">
+                  <td className="px-3 py-2.5">
                     <input
                       required
                       type="number"
                       min={0}
+                      aria-label={`Estoque de ${variant.label}`}
                       value={variant.initialStock}
                       onChange={(e) => updateVariant(idx, 'initialStock', e.target.value)}
-                      className="w-16 rounded border border-slate-300 px-2 py-1"
+                      className="input-field-compact w-16 text-xs"
                     />
                   </td>
-                  <td className="py-2 text-right">
+                  <td className="px-3 py-2.5 text-right">
                     {variants.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeVariant(idx)}
-                        className="text-red-600 hover:underline"
+                        className="font-medium text-[#c13515] hover:underline"
                       >
                         Remover
                       </button>
@@ -446,18 +470,10 @@ export function NewProductForm({
       </div>
 
       <div className="flex justify-end gap-3">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700"
-        >
+        <button type="button" onClick={() => router.back()} className="btn-secondary-sm">
           Cancelar
         </button>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded-lg bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
-        >
+        <button type="submit" disabled={submitting} className="btn-primary-sm">
           {submitting ? 'Salvando...' : 'Salvar Produto'}
         </button>
       </div>

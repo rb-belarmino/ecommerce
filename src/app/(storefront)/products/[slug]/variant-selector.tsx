@@ -120,10 +120,10 @@ export function VariantSelector({ product }: VariantSelectorProps) {
   }
 
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      {/* Galeria */}
-      <div className="space-y-4">
-        <div className="aspect-square overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-start">
+      {/* Galeria & Descrição */}
+      <div className="space-y-6">
+        <div className="aspect-square overflow-hidden rounded-[14px] border border-[#dddddd] bg-[#f7f7f7]">
           {currentImage ? (
             <img
               src={currentImage.url}
@@ -131,21 +131,24 @@ export function VariantSelector({ product }: VariantSelectorProps) {
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-sm text-slate-400">
+            <div className="flex h-full items-center justify-center text-sm text-[#6a6a6a]">
               Sem imagem
             </div>
           )}
         </div>
+
         {galleryImages.length > 1 && (
-          <div className="flex gap-2 overflow-x-auto">
+          <div className="flex gap-2.5 overflow-x-auto pb-1">
             {galleryImages.map((img, idx) => (
               <button
                 key={img.id}
                 type="button"
                 onClick={() => setActiveImageIdx(idx)}
                 aria-label={`Ver imagem ${idx + 1} de ${product.title}`}
-                className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${
-                  idx === activeImageIdx ? 'border-slate-900' : 'border-slate-200'
+                className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                  idx === activeImageIdx
+                    ? 'border-[#222222]'
+                    : 'border-[#dddddd] hover:border-[#c1c1c1]'
                 }`}
               >
                 <img
@@ -157,63 +160,65 @@ export function VariantSelector({ product }: VariantSelectorProps) {
             ))}
           </div>
         )}
-      </div>
 
-      {/* Detalhes e Seletor */}
-      <div className="space-y-6">
-        <div>
-          <p className="text-sm font-medium text-slate-500">{product.category.name}</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
+        <div className="border-t border-[#ebebeb] pt-6">
+          <p className="text-sm font-medium text-[#6a6a6a]">{product.category.name}</p>
+          <h1 className="mt-1 text-[22px] font-medium leading-[1.18] tracking-[-0.44px] text-[#222222]">
             {product.title}
           </h1>
           {!product.isAvailable && (
-            <span className="mt-2 inline-block rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">
+            <span className="mt-2 inline-block rounded-full bg-[#f7f7f7] px-3 py-1 text-xs font-semibold text-[#c13515]">
               Indisponível
             </span>
           )}
+          <p className="mt-4 text-base leading-relaxed text-[#3f3f3f]">{product.description}</p>
         </div>
+      </div>
 
-        {/* Preço */}
+      {/* Reservation-style sticky card */}
+      <aside className="shadow-float space-y-6 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6 lg:sticky lg:top-28">
         <div>
           {selectedVariant ? (
-            <div className="flex flex-wrap items-baseline gap-3">
-              <span className="text-2xl font-bold text-slate-900">
+            <div className="flex flex-wrap items-baseline gap-2.5">
+              <span className="text-[21px] font-bold leading-[1.43] text-[#222222]">
                 {formatBrlFromCents(selectedVariant.effectivePriceCents)}
               </span>
               {selectedVariant.promoPriceCents !== null && (
-                <span className="text-sm text-slate-400 line-through">
+                <span className="text-sm text-[#6a6a6a] line-through">
                   {formatBrlFromCents(selectedVariant.priceCents)}
                 </span>
               )}
               {selectedVariant.isLowStock && selectedVariant.availableQuantity !== null && (
-                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                  Restam {selectedVariant.availableQuantity} unidade(s)
+                <span className="rounded-full bg-[#f7f7f7] px-2.5 py-0.5 text-xs font-semibold text-[#c13515]">
+                  Restam {selectedVariant.availableQuantity} un.
                 </span>
               )}
-              <span className="ml-auto text-xs font-mono text-slate-500">
+              <span className="ml-auto text-xs font-mono text-[#6a6a6a]">
                 SKU: {selectedVariant.sku}
               </span>
             </div>
           ) : product.priceSummary.minEffectivePriceCents !== null ? (
-            <p className="text-2xl font-bold text-slate-900">
-              {product.priceSummary.mode === 'FROM' ? 'A partir de ' : ''}
+            <p className="text-[21px] font-bold leading-[1.43] text-[#222222]">
+              {product.priceSummary.mode === 'FROM' ? (
+                <span className="text-sm font-normal text-[#6a6a6a]">A partir de </span>
+              ) : null}
               {formatBrlFromCents(product.priceSummary.minEffectivePriceCents)}
             </p>
           ) : (
-            <p className="text-lg font-semibold text-rose-600">Produto indisponível no momento</p>
+            <p className="text-base font-semibold text-[#c13515]">
+              Produto indisponível no momento
+            </p>
           )}
         </div>
 
-        <p className="text-sm leading-relaxed text-slate-600">{product.description}</p>
-
-        {/* Seletores de Atributos (FR-011 acessível) */}
+        {/* Seletores de Atributos */}
         {product.attributes.length > 0 && (
-          <div className="space-y-4">
+          <div className="space-y-4 border-t border-[#ebebeb] pt-5">
             {product.attributes.map((attr) => {
               const compatible = compatibleByAttr[attr.id] ?? new Set<string>();
               return (
                 <fieldset key={attr.id} className="space-y-2">
-                  <legend className="text-sm font-semibold text-slate-800">{attr.name}</legend>
+                  <legend className="text-sm font-semibold text-[#222222]">{attr.name}</legend>
                   <div className="flex flex-wrap gap-2" role="group" aria-label={attr.name}>
                     {attr.values.map((val) => {
                       const isSelected = selectedByAttr[attr.id] === val.id;
@@ -233,17 +238,17 @@ export function VariantSelector({ product }: VariantSelectorProps) {
                             aria-disabled={!isCompatible}
                             disabled={!isCompatible}
                             title={val.value}
-                            className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 ${
+                            className={`flex min-h-10 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition ${
                               isSelected
-                                ? 'border-slate-900 bg-slate-900 text-white'
+                                ? 'border-[#222222] bg-[#222222] text-[#ffffff]'
                                 : isCompatible
-                                  ? 'border-slate-300 bg-white text-slate-800 hover:border-slate-500'
-                                  : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 opacity-50'
+                                  ? 'border-[#dddddd] bg-[#ffffff] text-[#222222] hover:border-[#222222]'
+                                  : 'cursor-not-allowed border-[#ebebeb] bg-[#f7f7f7] text-[#929292] opacity-60'
                             }`}
                           >
                             <span
-                              className="h-4 w-4 rounded-full border border-slate-300"
-                              style={{ backgroundColor: val.colorHex ?? '#cbd5e1' }}
+                              className="h-4 w-4 rounded-full border border-[#dddddd]"
+                              style={{ backgroundColor: val.colorHex ?? '#c1c1c1' }}
                               aria-hidden="true"
                             />
                             <span>{val.value}</span>
@@ -260,12 +265,12 @@ export function VariantSelector({ product }: VariantSelectorProps) {
                           aria-pressed={isSelected}
                           aria-disabled={!isCompatible}
                           disabled={!isCompatible}
-                          className={`min-w-12 rounded-lg border px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 ${
+                          className={`min-h-10 min-w-12 rounded-lg border px-3 py-2 text-sm font-medium transition ${
                             isSelected
-                              ? 'border-slate-900 bg-slate-900 text-white'
+                              ? 'border-[#222222] bg-[#222222] text-[#ffffff]'
                               : isCompatible
-                                ? 'border-slate-300 bg-white text-slate-800 hover:border-slate-500'
-                                : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 line-through opacity-50'
+                                ? 'border-[#dddddd] bg-[#ffffff] text-[#222222] hover:border-[#222222]'
+                                : 'cursor-not-allowed border-[#ebebeb] bg-[#f7f7f7] text-[#929292] line-through opacity-60'
                           }`}
                         >
                           {val.value}
@@ -280,12 +285,12 @@ export function VariantSelector({ product }: VariantSelectorProps) {
         )}
 
         {/* CTA de Compra */}
-        <div className="space-y-3 pt-2">
+        <div className="space-y-3 pt-1">
           <button
             type="button"
             disabled={!canBuy || isAdding}
             onClick={handleAddToCart}
-            className="w-full rounded-xl bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
+            className="btn-primary w-full"
           >
             {isAdding
               ? 'Adicionando...'
@@ -301,17 +306,17 @@ export function VariantSelector({ product }: VariantSelectorProps) {
           {feedback && (
             <div
               role="status"
-              className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
+              className={`flex items-center justify-between rounded-lg border px-4 py-3 text-sm ${
                 feedback.type === 'success'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                  : 'border-rose-200 bg-rose-50 text-rose-800'
+                  ? 'border-[#dddddd] bg-[#f7f7f7] text-[#222222]'
+                  : 'border-[#c13515]/30 bg-[#fff5f5] text-[#c13515]'
               }`}
             >
               <span>{feedback.message}</span>
               {feedback.type === 'success' && (
                 <Link
                   href="/cart"
-                  className="font-semibold underline underline-offset-2 hover:text-emerald-950"
+                  className="font-semibold text-[#ff385c] underline underline-offset-2 hover:text-[#e00b41]"
                 >
                   Ver carrinho
                 </Link>
@@ -319,7 +324,7 @@ export function VariantSelector({ product }: VariantSelectorProps) {
             </div>
           )}
         </div>
-      </div>
+      </aside>
     </div>
   );
 }

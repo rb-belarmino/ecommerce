@@ -43,14 +43,17 @@ export default async function AdminProductDetailPage({
   );
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <Link href="/admin/products" className="text-xs text-slate-500 hover:underline">
-            &larr; Voltar para produtos
-          </Link>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">{product.title}</h1>
-        </div>
+    <div className="space-y-6">
+      <div className="border-b border-[#ebebeb] pb-4">
+        <Link
+          href="/admin/products"
+          className="text-xs text-[#6a6a6a] hover:text-[#222222] hover:underline"
+        >
+          &larr; Voltar para produtos
+        </Link>
+        <h1 className="mt-2 text-[28px] font-bold leading-[1.4] text-[#222222]">
+          {product.title}
+        </h1>
       </div>
 
       <EditProductForm

@@ -9,10 +9,12 @@ export default async function AdminReviewsPage() {
   const reviews = await new ListAdminReviewsUseCase(repository).execute();
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Avaliações de Produtos</h1>
-        <p className="text-sm text-slate-600">
+    <div className="space-y-6">
+      <div className="border-b border-[#ebebeb] pb-4">
+        <h1 className="text-[28px] font-bold leading-[1.4] text-[#222222]">
+          Avaliações de Produtos
+        </h1>
+        <p className="text-sm text-[#6a6a6a]">
           Modere comentários enviados pelos clientes (aprovar ou ocultar da loja).
         </p>
       </div>

@@ -96,22 +96,25 @@ export default async function ProductDetailPage({
   };
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-[1080px] space-y-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
-        <Link href="/" className="hover:text-slate-900">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-[#6a6a6a]">
+        <Link href="/" className="hover:text-[#222222] hover:underline">
           Catálogo
         </Link>
-        <span className="mx-2">/</span>
-        <Link href={`/categories/${product.category.slug}`} className="hover:text-slate-900">
+        <span aria-hidden="true">/</span>
+        <Link
+          href={`/categories/${product.category.slug}`}
+          className="hover:text-[#222222] hover:underline"
+        >
           {product.category.name}
         </Link>
-        <span className="mx-2">/</span>
-        <span className="text-slate-900">{product.title}</span>
+        <span aria-hidden="true">/</span>
+        <span className="truncate font-medium text-[#222222]">{product.title}</span>
       </nav>
 
       <VariantSelector product={product} />

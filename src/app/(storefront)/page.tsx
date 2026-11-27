@@ -59,7 +59,7 @@ export default async function StorefrontHomePage({
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
+    <div className="grid gap-8 lg:grid-cols-[248px_1fr]">
       <CatalogFilters
         categories={categories}
         attributes={attributes}
@@ -67,27 +67,27 @@ export default async function StorefrontHomePage({
         basePath="/"
       />
 
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#ebebeb] pb-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-[28px] font-bold leading-[1.4] text-[#222222]">
               {query ? `Resultados para "${query}"` : 'Catálogo'}
             </h1>
-            <span className="text-sm text-slate-500">
+            <span className="text-sm text-[#6a6a6a]">
               {productsResult.total} produto(s) encontrado(s)
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="text-slate-500">Ordenar:</span>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-[#6a6a6a]">Ordenar:</span>
             {(['newest', 'price_asc', 'price_desc'] as const).map((option) => (
               <Link
                 key={option}
                 href={buildSortHref(option)}
-                className={`rounded-lg border px-2.5 py-1 font-medium ${
+                className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
                   sort === option
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-[#222222] bg-[#222222] text-[#ffffff]'
+                    : 'border-[#dddddd] bg-[#ffffff] text-[#222222] hover:border-[#222222]'
                 }`}
               >
                 {SORT_LABELS[option]}
@@ -97,19 +97,19 @@ export default async function StorefrontHomePage({
         </div>
 
         {productsResult.items.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
+          <div className="rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-12 text-center text-sm text-[#6a6a6a]">
             <p>Nenhum produto encontrado para os filtros selecionados.</p>
             {(query || selectedAttributeSlugs.length > 0) && (
               <Link
                 href="/"
-                className="mt-3 inline-block font-semibold text-slate-900 underline"
+                className="mt-3 inline-block font-semibold text-[#ff385c] underline underline-offset-2 hover:text-[#e00b41]"
               >
                 Limpar busca e filtros
               </Link>
             )}
           </div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {productsResult.items.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

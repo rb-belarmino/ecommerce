@@ -122,15 +122,14 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
 
   if (cart.items.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
-        <h1 className="text-xl font-semibold text-slate-900">Seu carrinho está vazio</h1>
-        <p className="mt-2 text-sm text-slate-500">
+      <div className="rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-12 text-center">
+        <h1 className="text-[22px] font-medium tracking-[-0.44px] text-[#222222]">
+          Seu carrinho está vazio
+        </h1>
+        <p className="mt-2 text-sm text-[#6a6a6a]">
           Explore o catálogo para escolher produtos e variações.
         </p>
-        <Link
-          href="/"
-          className="mt-6 inline-block rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
-        >
+        <Link href="/" className="btn-primary mt-6">
           Ver catálogo
         </Link>
       </div>
@@ -144,27 +143,30 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
   const estimatedTotalCents = cart.subtotalCents + shippingCents - discountCents;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+    <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:items-start">
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-[28px] font-bold leading-[1.4] text-[#222222]">
           Carrinho ({cart.totalItems} {cart.totalItems === 1 ? 'item' : 'itens'})
         </h1>
 
         {errorMsg && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            className="rounded-lg border border-[#c13515]/30 bg-[#fff5f5] px-4 py-3 text-sm text-[#c13515]"
           >
             {errorMsg}
           </div>
         )}
 
-        <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        <div className="divide-y divide-[#ebebeb] rounded-[14px] border border-[#dddddd] bg-[#ffffff]">
           {cart.items.map((item) => {
             const isBusy = busyVariantId === item.variantId;
             return (
-              <div key={item.variantId} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
-                <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+              <div
+                key={item.variantId}
+                className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center"
+              >
+                <div className="h-20 w-20 shrink-0 overflow-hidden rounded-[14px] border border-[#ebebeb] bg-[#f7f7f7]">
                   {item.imageUrl ? (
                     <img
                       src={item.imageUrl}
@@ -178,43 +180,43 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
                   {item.productSlug ? (
                     <Link
                       href={`/products/${item.productSlug}`}
-                      className="font-semibold text-slate-900 hover:underline"
+                      className="text-base font-semibold text-[#222222] hover:underline"
                     >
                       {item.productTitle}
                     </Link>
                   ) : (
-                    <p className="font-semibold text-slate-900">{item.productTitle}</p>
+                    <p className="text-base font-semibold text-[#222222]">{item.productTitle}</p>
                   )}
 
                   {item.attributesSummary && (
-                    <p className="text-xs text-slate-500">{item.attributesSummary}</p>
+                    <p className="text-sm text-[#6a6a6a]">{item.attributesSummary}</p>
                   )}
-                  <p className="text-xs font-mono text-slate-400">SKU: {item.sku}</p>
+                  <p className="text-xs font-mono text-[#6a6a6a]">SKU: {item.sku}</p>
 
                   {item.status === 'UNAVAILABLE' && (
-                    <span className="inline-block rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
+                    <span className="inline-block rounded-full bg-[#fff5f5] px-2.5 py-0.5 text-xs font-semibold text-[#c13515]">
                       Indisponível — remova para continuar
                     </span>
                   )}
                   {item.status === 'EXCEEDS_STOCK' && (
-                    <span className="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                    <span className="inline-block rounded-full bg-[#f7f7f7] px-2.5 py-0.5 text-xs font-semibold text-[#c13515]">
                       Estoque reduzido: máximo {item.availableQuantity} unidade(s)
                     </span>
                   )}
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center rounded-lg border border-slate-200">
+                  <div className="flex items-center rounded-full border border-[#dddddd] bg-[#ffffff]">
                     <button
                       type="button"
                       disabled={isBusy}
                       onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
                       aria-label={`Diminuir quantidade de ${item.productTitle}`}
-                      className="px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold text-[#222222] transition hover:bg-[#f7f7f7] disabled:opacity-50"
                     >
                       -
                     </button>
-                    <span className="min-w-8 text-center text-sm font-medium">
+                    <span className="min-w-8 text-center text-sm font-medium text-[#222222]">
                       {item.quantity}
                     </span>
                     <button
@@ -226,14 +228,14 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
                       }
                       onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
                       aria-label={`Aumentar quantidade de ${item.productTitle}`}
-                      className="px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold text-[#222222] transition hover:bg-[#f7f7f7] disabled:opacity-40"
                     >
                       +
                     </button>
                   </div>
 
                   <div className="w-24 text-right">
-                    <p className="text-sm font-bold text-slate-900">
+                    <p className="text-sm font-semibold text-[#222222]">
                       {formatBrlFromCents(item.lineTotalCents)}
                     </p>
                   </div>
@@ -242,7 +244,7 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
                     type="button"
                     disabled={isBusy}
                     onClick={() => removeItem(item.variantId)}
-                    className="text-xs font-medium text-rose-600 hover:underline disabled:opacity-50"
+                    className="text-xs font-medium text-[#c13515] hover:text-[#b32505] hover:underline disabled:opacity-50"
                   >
                     Remover
                   </button>
@@ -253,31 +255,36 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
         </div>
       </div>
 
-      <aside className="h-fit space-y-5 rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900">Resumo</h2>
+      <aside className="shadow-float h-fit space-y-5 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6 lg:sticky lg:top-28">
+        <h2 className="text-[20px] font-semibold leading-[1.2] tracking-[-0.18px] text-[#222222]">
+          Resumo
+        </h2>
 
         {/* Simulador de Frete */}
-        <form onSubmit={handleQuoteShipping} className="space-y-2 border-b border-slate-200 pb-4">
-          <label htmlFor="cep" className="block text-xs font-semibold text-slate-700">
+        <form onSubmit={handleQuoteShipping} className="space-y-2 border-b border-[#ebebeb] pb-4">
+          <label htmlFor="cep" className="block text-sm font-medium text-[#6a6a6a]">
             Simular frete (CEP)
           </label>
           <div className="flex gap-2">
             <input
               id="cep"
+              name="postalCode"
+              autoComplete="postal-code"
+              inputMode="numeric"
               placeholder="01001-000"
               value={postalCode}
               onChange={(e) => setPostalCode(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              className="input-field-compact"
             />
             <button
               type="submit"
               disabled={loadingShipping}
-              className="shrink-0 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
+              className="btn-secondary-sm shrink-0"
             >
               {loadingShipping ? '...' : 'Calcular'}
             </button>
           </div>
-          {shippingError && <p className="text-xs text-rose-600">{shippingError}</p>}
+          {shippingError && <p className="text-xs text-[#c13515]">{shippingError}</p>}
           {quotes.length > 0 && (
             <div className="space-y-1.5 pt-1">
               {quotes.map((q) => {
@@ -287,22 +294,27 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
                 return (
                   <label
                     key={`${q.provider}-${q.serviceCode}`}
-                    className={`flex cursor-pointer items-center justify-between rounded-lg border p-2 text-xs ${
-                      isSelected ? 'border-slate-900 bg-slate-50' : 'border-slate-200'
+                    className={`flex cursor-pointer items-center justify-between rounded-lg border p-2.5 text-xs transition ${
+                      isSelected
+                        ? 'border-[#222222] bg-[#f7f7f7]'
+                        : 'border-[#dddddd] hover:border-[#c1c1c1]'
                     }`}
                   >
-                    <span className="flex items-center gap-2">
+                    <span className="flex items-center gap-2 text-[#222222]">
                       <input
                         type="radio"
                         name="shippingQuote"
                         checked={isSelected}
                         onChange={() => setSelectedQuote(q)}
+                        className="accent-[#ff385c]"
                       />
                       <span>
                         <strong>{q.serviceName}</strong> ({q.deliveryDays} dia(s))
                       </span>
                     </span>
-                    <span className="font-semibold">{formatBrlFromCents(q.priceCents)}</span>
+                    <span className="font-semibold text-[#222222]">
+                      {formatBrlFromCents(q.priceCents)}
+                    </span>
                   </label>
                 );
               })}
@@ -311,17 +323,21 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
         </form>
 
         {/* Cupom de Desconto */}
-        <form onSubmit={handleApplyCoupon} className="space-y-2 border-b border-slate-200 pb-4">
-          <label htmlFor="coupon" className="block text-xs font-semibold text-slate-700">
+        <form onSubmit={handleApplyCoupon} className="space-y-2 border-b border-[#ebebeb] pb-4">
+          <label htmlFor="coupon" className="block text-sm font-medium text-[#6a6a6a]">
             Cupom de desconto
           </label>
           <div className="flex gap-2">
             <input
               id="coupon"
+              name="couponCode"
+              autoCorrect="off"
+              autoCapitalize="characters"
+              spellCheck={false}
               placeholder="BEMVINDO10"
               value={couponCode}
               onChange={(e) => setCouponCode(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm uppercase"
+              className="input-field-compact uppercase"
             />
             {appliedCoupon ? (
               <button
@@ -330,70 +346,59 @@ export function CartView({ initialCart }: { initialCart: CartSummary }) {
                   setAppliedCoupon(null);
                   setCouponCode('');
                 }}
-                className="shrink-0 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"
+                className="btn-secondary-sm shrink-0"
               >
                 Remover
               </button>
             ) : (
-              <button
-                type="submit"
-                disabled={loadingCoupon}
-                className="shrink-0 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
-              >
+              <button type="submit" disabled={loadingCoupon} className="btn-secondary-sm shrink-0">
                 {loadingCoupon ? '...' : 'Aplicar'}
               </button>
             )}
           </div>
-          {couponError && <p className="text-xs text-rose-600">{couponError}</p>}
+          {couponError && <p className="text-xs text-[#c13515]">{couponError}</p>}
           {appliedCoupon && (
-            <p className="text-xs font-medium text-emerald-700">
+            <p className="text-xs font-medium text-[#222222]">
               Cupom {appliedCoupon.code} aplicado!
             </p>
           )}
         </form>
 
         <div className="space-y-2 text-sm">
-          <div className="flex justify-between text-slate-600">
+          <div className="flex justify-between text-[#3f3f3f]">
             <span>Subtotal</span>
             <span>{formatBrlFromCents(cart.subtotalCents)}</span>
           </div>
           {selectedQuote && (
-            <div className="flex justify-between text-slate-600">
+            <div className="flex justify-between text-[#3f3f3f]">
               <span>Frete ({selectedQuote.serviceName})</span>
               <span>{formatBrlFromCents(shippingCents)}</span>
             </div>
           )}
           {discountCents > 0 && (
-            <div className="flex justify-between text-emerald-700">
+            <div className="flex justify-between text-[#222222]">
               <span>Desconto</span>
               <span>-{formatBrlFromCents(discountCents)}</span>
             </div>
           )}
-          <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold text-slate-900">
+          <div className="flex justify-between border-t border-[#dddddd] pt-3 text-base font-semibold text-[#222222]">
             <span>Total Estimado</span>
             <span>{formatBrlFromCents(estimatedTotalCents)}</span>
           </div>
         </div>
 
         {cart.hasUnavailableItems && (
-          <p className="text-xs text-rose-600">
+          <p className="text-xs text-[#c13515]">
             Ajuste ou remova itens indisponíveis antes de prosseguir para o checkout.
           </p>
         )}
 
         {cart.canCheckout ? (
-          <Link
-            href="/checkout"
-            className="block w-full rounded-xl bg-slate-900 px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-slate-800"
-          >
+          <Link href="/checkout" className="btn-primary w-full">
             Finalizar Compra
           </Link>
         ) : (
-          <button
-            type="button"
-            disabled
-            className="w-full rounded-xl bg-slate-300 px-5 py-3 text-sm font-semibold text-slate-500 cursor-not-allowed"
-          >
+          <button type="button" disabled className="btn-primary w-full">
             Finalizar Compra
           </button>
         )}

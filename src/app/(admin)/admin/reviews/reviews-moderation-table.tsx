@@ -32,16 +32,24 @@ export function ReviewsModerationTable({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+        <div
+          role="alert"
+          className="rounded-lg border border-[#c13515]/30 bg-[#fff5f5] px-4 py-2.5 text-sm text-[#c13515]"
+        >
           {error}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Moderação de avaliações"
+        className="table-wrapper"
+      >
+        <table className="text-left text-sm">
+          <thead className="text-xs">
             <tr>
               <th className="px-4 py-3">Produto</th>
               <th className="px-4 py-3">Cliente</th>
@@ -51,33 +59,33 @@ export function ReviewsModerationTable({
               <th className="px-4 py-3 text-right">Ação</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody>
             {reviews.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={6} className="px-4 py-8 text-center text-[#6a6a6a]">
                   Nenhuma avaliação registrada.
                 </td>
               </tr>
             ) : (
               reviews.map((review) => (
-                <tr key={review.id}>
-                  <td className="px-4 py-3 font-medium text-slate-900">{review.productTitle}</td>
+                <tr key={review.id} className="hover:bg-[#f7f7f7]">
+                  <td className="px-4 py-3 font-medium text-[#222222]">{review.productTitle}</td>
                   <td className="px-4 py-3">
-                    <p className="text-slate-800">{review.authorName}</p>
+                    <p className="text-[#222222]">{review.authorName}</p>
                     {review.isVerifiedPurchase && (
-                      <span className="text-[11px] font-medium text-emerald-700">
+                      <span className="text-[11px] font-medium text-[#6a6a6a]">
                         Compra verificada
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-amber-600">{review.rating}/5</td>
-                  <td className="px-4 py-3 max-w-xs text-xs text-slate-600">{review.comment}</td>
+                  <td className="px-4 py-3 font-semibold text-[#222222]">{review.rating}/5</td>
+                  <td className="max-w-xs px-4 py-3 text-xs text-[#3f3f3f]">{review.comment}</td>
                   <td className="px-4 py-3">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         review.isApproved
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-slate-200 text-slate-700'
+                          ? 'bg-[#222222] text-[#ffffff]'
+                          : 'bg-[#f2f2f2] text-[#6a6a6a]'
                       }`}
                     >
                       {review.isApproved ? 'Visível' : 'Oculta'}
@@ -87,7 +95,7 @@ export function ReviewsModerationTable({
                     <button
                       type="button"
                       onClick={() => toggleApproval(review)}
-                      className="text-xs font-semibold text-blue-700 hover:underline"
+                      className="text-xs font-semibold text-[#ff385c] hover:text-[#e00b41] hover:underline"
                     >
                       {review.isApproved ? 'Ocultar' : 'Aprovar'}
                     </button>

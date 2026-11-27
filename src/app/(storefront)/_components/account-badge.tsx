@@ -17,14 +17,20 @@ export function AccountBadge() {
 
   if (userName) {
     return (
-      <Link href="/account" className="text-sm font-medium text-slate-700 hover:text-slate-900">
+      <Link
+        href="/account"
+        className="inline-flex min-h-10 items-center rounded-full border border-[#dddddd] bg-[#ffffff] px-3.5 py-1.5 text-sm font-medium text-[#222222] transition hover:bg-[#f7f7f7]"
+      >
         Olá, {userName.split(' ')[0]}
       </Link>
     );
   }
 
   return (
-    <Link href="/login" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+    <Link
+      href="/login"
+      className="inline-flex min-h-10 items-center rounded-full px-3.5 py-1.5 text-sm font-medium text-[#222222] transition hover:bg-[#f7f7f7]"
+    >
       Entrar
     </Link>
   );

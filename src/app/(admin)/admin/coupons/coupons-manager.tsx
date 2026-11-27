@@ -82,81 +82,98 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: Coupon[] })
   return (
     <div className="space-y-6">
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div
+          role="alert"
+          className="rounded-lg border border-[#c13515]/30 bg-[#fff5f5] px-4 py-3 text-sm text-[#c13515]"
+        >
           {error}
         </div>
       )}
 
       <form
         onSubmit={handleCreate}
-        className="grid gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-6"
+        className="grid gap-4 rounded-[14px] border border-[#dddddd] bg-[#ffffff] p-6 md:grid-cols-6"
       >
         <div className="md:col-span-2">
-          <label className="block text-xs font-semibold text-slate-700">Código</label>
+          <label htmlFor="coupon-code" className="block text-xs font-semibold text-[#6a6a6a]">
+            Código
+          </label>
           <input
+            id="coupon-code"
             required
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             placeholder="EX: BEMVINDO10"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono uppercase"
+            className="input-field-compact mt-1.5 font-mono uppercase"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700">Tipo</label>
+          <label htmlFor="coupon-type" className="block text-xs font-semibold text-[#6a6a6a]">
+            Tipo
+          </label>
           <select
+            id="coupon-type"
             value={type}
             onChange={(e) => setType(e.target.value as CouponType)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="input-field-compact mt-1.5"
           >
             <option value="PERCENTAGE">Percentual (%)</option>
             <option value="FIXED">Valor Fixo (R$)</option>
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700">
+          <label htmlFor="coupon-value" className="block text-xs font-semibold text-[#6a6a6a]">
             {type === 'PERCENTAGE' ? 'Desconto (%)' : 'Desconto (R$)'}
           </label>
           <input
+            id="coupon-value"
             required
             value={valueInput}
             onChange={(e) => setValueInput(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="input-field-compact mt-1.5"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700">Pedido mín. (R$)</label>
+          <label htmlFor="coupon-min" className="block text-xs font-semibold text-[#6a6a6a]">
+            Pedido mín. (R$)
+          </label>
           <input
+            id="coupon-min"
             value={minOrderReais}
             onChange={(e) => setMinOrderReais(e.target.value)}
             placeholder="Opcional"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="input-field-compact mt-1.5"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700">Limite de usos</label>
+          <label htmlFor="coupon-max" className="block text-xs font-semibold text-[#6a6a6a]">
+            Limite de usos
+          </label>
           <input
+            id="coupon-max"
             type="number"
             min={1}
             value={maxUses}
             onChange={(e) => setMaxUses(e.target.value)}
             placeholder="Ilimitado"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="input-field-compact mt-1.5"
           />
         </div>
-        <div className="md:col-span-6 flex justify-end">
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
-          >
+        <div className="flex justify-end md:col-span-6">
+          <button type="submit" disabled={submitting} className="btn-primary-sm">
             {submitting ? 'Criando...' : '+ Criar Cupom'}
           </button>
         </div>
       </form>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Lista de cupons"
+        className="table-wrapper"
+      >
+        <table className="text-left text-sm">
+          <thead className="text-xs">
             <tr>
               <th className="px-4 py-3">Código</th>
               <th className="px-4 py-3">Desconto</th>
@@ -165,30 +182,30 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: Coupon[] })
               <th className="px-4 py-3 text-right">Ação</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody>
             {coupons.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={5} className="px-4 py-8 text-center text-[#6a6a6a]">
                   Nenhum cupom cadastrado.
                 </td>
               </tr>
             ) : (
               coupons.map((coupon) => (
-                <tr key={coupon.id}>
-                  <td className="px-4 py-3 font-mono font-semibold text-slate-900">
+                <tr key={coupon.id} className="hover:bg-[#f7f7f7]">
+                  <td className="px-4 py-3 font-mono font-semibold text-[#222222]">
                     {coupon.code}
                   </td>
-                  <td className="px-4 py-3 text-slate-700">{formatDiscount(coupon)}</td>
-                  <td className="px-4 py-3 text-slate-600">
+                  <td className="px-4 py-3 text-[#3f3f3f]">{formatDiscount(coupon)}</td>
+                  <td className="px-4 py-3 text-[#6a6a6a]">
                     {coupon.usedCount}
                     {coupon.maxUses ? ` / ${coupon.maxUses}` : ''}
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         coupon.isActive
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-slate-200 text-slate-700'
+                          ? 'bg-[#222222] text-[#ffffff]'
+                          : 'bg-[#f2f2f2] text-[#6a6a6a]'
                       }`}
                     >
                       {coupon.isActive ? 'Ativo' : 'Inativo'}
@@ -198,7 +215,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: Coupon[] })
                     <button
                       type="button"
                       onClick={() => toggleActive(coupon)}
-                      className="text-xs font-semibold text-blue-700 hover:underline"
+                      className="text-xs font-semibold text-[#ff385c] hover:text-[#e00b41] hover:underline"
                     >
                       {coupon.isActive ? 'Desativar' : 'Ativar'}
                     </button>
