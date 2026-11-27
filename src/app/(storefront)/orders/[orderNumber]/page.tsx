@@ -4,6 +4,8 @@ import { GetOrderUseCase } from '@/modules/orders/application/get-order.use-case
 import { OrderError } from '@/modules/orders/domain/errors';
 import { getGuestOrderTokenCookie } from '@/modules/orders/infrastructure/guest-order-cookie';
 import { createOrdersDeps } from '@/modules/orders/infrastructure/orders-container';
+import { GetOrderPaymentsUseCase } from '@/modules/payments/application/get-order-payments.use-case';
+import { createPaymentsDeps } from '@/modules/payments/infrastructure/payments-container';
 import { OrderDetailView } from './order-detail-view';
 
 export const dynamic = 'force-dynamic';
@@ -38,5 +40,14 @@ export default async function OrderDetailPage({
     throw error;
   }
 
-  return <OrderDetailView initialOrder={order} guestToken={guestToken} />;
+  const { repository: paymentRepo } = createPaymentsDeps();
+  const initialPayments = await new GetOrderPaymentsUseCase(paymentRepo).execute(order.id);
+
+  return (
+    <OrderDetailView
+      initialOrder={order}
+      initialPayments={initialPayments}
+      guestToken={guestToken}
+    />
+  );
 }

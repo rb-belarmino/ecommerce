@@ -328,7 +328,8 @@ model Order {
   shippingCity           String
   shippingState          String
   items                  OrderItem[]
-  createdAt              DateTime    @default(now())
+  payments               PaymentTransaction[]
+  createdAt              DateTime             @default(now())
   updatedAt              DateTime    @updatedAt
 
   @@index([userId, createdAt])
@@ -348,4 +349,47 @@ model OrderItem {
   lineTotalCents    Int
 
   @@index([orderId])
+}
+
+enum PaymentMethod {
+  PIX
+  CHECKOUT_PRO
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  REFUNDED
+}
+
+model PaymentTransaction {
+  id                String        @id @default(cuid())
+  orderId           String
+  order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider          String
+  method            PaymentMethod
+  externalPaymentId String
+  status            PaymentStatus @default(PENDING)
+  amountCents       Int
+  pixCopyPaste      String?
+  pixQrCodeBase64   String?
+  checkoutUrl       String?
+  rawPayload        String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([orderId])
+  @@index([externalPaymentId])
+}
+
+model WebhookEvent {
+  id              String   @id @default(cuid())
+  provider        String
+  externalEventId String
+  eventType       String
+  processedAt     DateTime @default(now())
+
+  @@unique([provider, externalEventId])
 }
