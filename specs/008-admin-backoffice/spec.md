@@ -5,6 +5,14 @@
 **Status**: Draft  
 **Input**: User description: "Spec 008 — Painel Administrativo (/admin) para gestão operacional de catálogo, estoque, pedidos e cupons com controle de acesso administrativo."
 
+## Clarifications
+
+### Session 2026-11-26
+
+- Q: How should an unauthenticated visitor or non-admin user be handled when trying to access `/admin`? → A: Visitante não logado é redirecionado para `/login?redirect=/admin`; usuário logado sem perfil `ADMIN` vê tela de acesso negado (e APIs retornam `401`/`403`).
+- Q: How should administrators create variants for a variable product in `/admin`? → A: Gerar automaticamente a matriz de combinações a partir dos atributos selecionados, permitindo editar SKU, preço, dimensões e estoque de cada linha (ou remover combinações indesejadas), além de suportar produto simples.
+- Q: What should happen to the payment when an administrator cancels an order that is already `PAID` or `PROCESSING`? → A: Cancelar o pedido, devolver o estoque atomicamente e registrar/alertar que o estorno financeiro deve ser processado ou confirmado via Mercado Pago.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Controle de Acesso Administrativo & Visão Geral (Priority: P1)
@@ -80,12 +88,12 @@ Um Administrador cria, visualiza, ativa/desativa e edita cupons de desconto em `
 
 ### Functional Requirements
 
-- **FR-001**: System MUST enforce server-side role verification (`ADMIN`) on every `/admin` page and every administrative API/action, rejecting unauthenticated requests (`401`) and non-admin authenticated users (`403`).
+- **FR-001**: System MUST enforce server-side role verification (`ADMIN`) on every `/admin` page and every administrative API/action, redirecting unauthenticated page visits to `/login?redirect=/admin`, displaying an access-denied screen to authenticated `CUSTOMER` users, and rejecting unauthorized API requests with `401` or `403`.
 - **FR-002**: System MUST provide an operational overview in `/admin` displaying order counts by status, total paid revenue, and a list of active variants at or below a low-stock threshold.
-- **FR-003**: System MUST allow administrators to list, search, filter, create, edit, and archive/activate products, categories, attributes, and product variants (including SKU, price, weight, dimensions, and initial stock).
+- **FR-003**: System MUST allow administrators to list, search, filter, create, edit, and archive/activate products, categories, attributes, and product variants; for variable products, the creation flow MUST automatically generate the attribute combination matrix with inline editing of SKU, price, weight, dimensions, and initial stock (plus removal of unwanted combinations), while also supporting simple single-variant products.
 - **FR-004**: System MUST allow administrators to perform manual stock adjustments (addition or deduction) on any variant with a mandatory reason, recording an audit movement and rejecting adjustments that would result in negative available stock.
 - **FR-005**: System MUST allow administrators to list and filter all store orders by status and search query (order number or customer email/name), and view full order details (items, selected variant snapshot, shipping address, payment transactions, and tracking code).
-- **FR-006**: System MUST allow administrators to transition order statuses according to the valid order lifecycle (`PAID` → `PROCESSING` → `SHIPPED` → `DELIVERED`, or cancellation from eligible states), requiring a tracking code when marking an order as `SHIPPED` and restoring stock atomically upon cancellation.
+- **FR-006**: System MUST allow administrators to transition order statuses according to the valid order lifecycle (`PAID` → `PROCESSING` → `SHIPPED` → `DELIVERED`, or cancellation from eligible states), requiring a tracking code when marking an order as `SHIPPED`, restoring stock atomically upon cancellation, and flagging/recording when an already-paid order requires manual or webhook-confirmed financial refund in Mercado Pago.
 - **FR-007**: System MUST allow administrators to list, create, update, and toggle active status of promotional coupons (percentage or fixed amount, minimum order value, validity window, and max usage limit), displaying current usage count.
 - **FR-008**: System MUST keep all routes, API paths, query parameters, and code identifiers in English while displaying all administrative UI labels, tables, forms, and error messages in pt-BR.
 
