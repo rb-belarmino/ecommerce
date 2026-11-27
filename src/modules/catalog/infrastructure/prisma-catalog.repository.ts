@@ -6,8 +6,10 @@ import type {
   CreateAttributeInput,
   CreateCategoryInput,
   CreateProductInput,
+  ListAdminProductsFilter,
   ListProductsFilter,
   PaginatedResult,
+  UpdateProductInput,
 } from '../ports/catalog-repository.port';
 
 const productInclude = {
@@ -300,5 +302,93 @@ export class PrismaCatalogRepository implements CatalogRepositoryPort {
       }
       throw error;
     }
+  }
+
+  async listAdminProducts(filter: ListAdminProductsFilter): Promise<PaginatedResult<Product>> {
+    const where: Prisma.ProductWhereInput = {};
+    if (filter.status) {
+      where.status = filter.status;
+    }
+    if (filter.search) {
+      const q = filter.search.trim();
+      where.OR = [
+        { title: { contains: q, mode: 'insensitive' } },
+        { slug: { contains: q, mode: 'insensitive' } },
+        { variants: { some: { sku: { contains: q, mode: 'insensitive' } } } },
+      ];
+    }
+
+    const skip = (filter.page - 1) * filter.pageSize;
+    const [rows, total] = await Promise.all([
+      this.prisma.product.findMany({
+        where,
+        include: productInclude,
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: filter.pageSize,
+      }),
+      this.prisma.product.count({ where }),
+    ]);
+
+    return {
+      items: rows.map(mapProduct),
+      total,
+      page: filter.page,
+      pageSize: filter.pageSize,
+      totalPages: Math.ceil(total / filter.pageSize),
+    };
+  }
+
+  async findAdminProductById(productId: string): Promise<Product | null> {
+    const row = await this.prisma.product.findUnique({
+      where: { id: productId },
+      include: productInclude,
+    });
+    return row ? mapProduct(row) : null;
+  }
+
+  async updateProduct(productId: string, input: UpdateProductInput): Promise<Product> {
+    const existing = await this.prisma.product.findUnique({
+      where: { id: productId },
+      select: { id: true },
+    });
+    if (!existing) {
+      throw new CatalogError('NOT_FOUND', `Produto não encontrado: ${productId}`);
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.product.update({
+        where: { id: productId },
+        data: {
+          title: input.title,
+          description: input.description,
+          status: input.status,
+          categoryId: input.categoryId,
+        },
+      });
+
+      if (input.variants && input.variants.length > 0) {
+        for (const variant of input.variants) {
+          await tx.productVariant.updateMany({
+            where: { id: variant.id, productId },
+            data: {
+              priceCents: variant.priceCents,
+              promoPriceCents: variant.promoPriceCents,
+              weightGrams: variant.weightGrams,
+              heightCm: variant.heightCm,
+              widthCm: variant.widthCm,
+              lengthCm: variant.lengthCm,
+              isActive: variant.isActive,
+            },
+          });
+        }
+      }
+    });
+
+    const updated = await this.findAdminProductById(productId);
+    if (!updated) {
+      throw new CatalogError('NOT_FOUND', `Produto não encontrado: ${productId}`);
+    }
+    return updated;
   }
 }

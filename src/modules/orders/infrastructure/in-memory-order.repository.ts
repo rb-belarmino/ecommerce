@@ -7,6 +7,10 @@ import type {
 
 export class InMemoryOrderRepository implements OrderRepositoryPort {
   private orders: Order[] = [];
+
+  seed(orders: Order[]): void {
+    this.orders = structuredClone(orders);
+  }
   private seq = 1;
 
   async createOrderAtomically(input: CreateOrderRepoInput): Promise<Order> {
@@ -81,5 +85,37 @@ export class InMemoryOrderRepository implements OrderRepositoryPort {
     order.userId = userId;
     order.updatedAt = new Date();
     return structuredClone(order);
+  }
+
+  async listAdminOrders(filter: {
+    status?: Order['status'];
+    search?: string;
+    page: number;
+    pageSize: number;
+  }) {
+    let items = [...this.orders];
+    if (filter.status) {
+      items = items.filter((o) => o.status === filter.status);
+    }
+    if (filter.search) {
+      const q = filter.search.trim().toLowerCase();
+      items = items.filter(
+        (o) =>
+          o.orderNumber.toLowerCase().includes(q) ||
+          o.guestName.toLowerCase().includes(q) ||
+          o.guestEmail.toLowerCase().includes(q),
+      );
+    }
+    items.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    const total = items.length;
+    const totalPages = Math.ceil(total / filter.pageSize);
+    const start = (filter.page - 1) * filter.pageSize;
+    return {
+      items: structuredClone(items.slice(start, start + filter.pageSize)),
+      total,
+      page: filter.page,
+      pageSize: filter.pageSize,
+      totalPages,
+    };
   }
 }

@@ -35,10 +35,26 @@ export interface CreateOrderRepoInput {
   cartIdToConvert: string;
 }
 
+export interface ListAdminOrdersFilter {
+  status?: OrderStatus;
+  search?: string;
+  page: number;
+  pageSize: number;
+}
+
+export interface ListAdminOrdersResult {
+  items: Order[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
 export interface OrderRepositoryPort {
   createOrderAtomically(input: CreateOrderRepoInput): Promise<Order>;
   findByOrderNumber(orderNumber: string): Promise<Order | null>;
   listByUserId(userId: string): Promise<Order[]>;
+  listAdminOrders(filter: ListAdminOrdersFilter): Promise<ListAdminOrdersResult>;
   updateStatus(
     orderNumber: string,
     toStatus: OrderStatus,

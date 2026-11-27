@@ -104,4 +104,44 @@ export class PrismaOrderRepository implements OrderRepositoryPort {
       include: { items: true },
     });
   }
+
+  async listAdminOrders(filter: {
+    status?: OrderStatus;
+    search?: string;
+    page: number;
+    pageSize: number;
+  }) {
+    const where: NonNullable<Parameters<PrismaClient['order']['findMany']>[0]>['where'] = {};
+    if (filter.status) {
+      where.status = filter.status;
+    }
+    if (filter.search) {
+      const q = filter.search.trim();
+      where.OR = [
+        { orderNumber: { contains: q, mode: 'insensitive' } },
+        { guestName: { contains: q, mode: 'insensitive' } },
+        { guestEmail: { contains: q, mode: 'insensitive' } },
+      ];
+    }
+
+    const skip = (filter.page - 1) * filter.pageSize;
+    const [items, total] = await Promise.all([
+      this.prisma.order.findMany({
+        where,
+        include: { items: true },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: filter.pageSize,
+      }),
+      this.prisma.order.count({ where }),
+    ]);
+
+    return {
+      items,
+      total,
+      page: filter.page,
+      pageSize: filter.pageSize,
+      totalPages: Math.ceil(total / filter.pageSize),
+    };
+  }
 }

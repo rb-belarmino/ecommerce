@@ -5,8 +5,10 @@ import type {
   CreateAttributeInput,
   CreateCategoryInput,
   CreateProductInput,
+  ListAdminProductsFilter,
   ListProductsFilter,
   PaginatedResult,
+  UpdateProductInput,
 } from '../ports/catalog-repository.port';
 
 export class InMemoryCatalogRepository implements CatalogRepositoryPort {
@@ -240,5 +242,65 @@ export class InMemoryCatalogRepository implements CatalogRepositoryPort {
     };
     this.attributes.push(attribute);
     return attribute;
+  }
+
+  async listAdminProducts(filter: ListAdminProductsFilter): Promise<PaginatedResult<Product>> {
+    let items = [...this.products];
+    if (filter.status) {
+      items = items.filter((p) => p.status === filter.status);
+    }
+    if (filter.search) {
+      const q = filter.search.trim().toLowerCase();
+      items = items.filter(
+        (p) =>
+          p.title.toLowerCase().includes(q) ||
+          p.slug.toLowerCase().includes(q) ||
+          p.variants.some((v) => v.sku.toLowerCase().includes(q)),
+      );
+    }
+    const total = items.length;
+    const totalPages = Math.ceil(total / filter.pageSize);
+    const start = (filter.page - 1) * filter.pageSize;
+    return {
+      items: items.slice(start, start + filter.pageSize),
+      total,
+      page: filter.page,
+      pageSize: filter.pageSize,
+      totalPages,
+    };
+  }
+
+  async findAdminProductById(productId: string): Promise<Product | null> {
+    return this.products.find((p) => p.id === productId) ?? null;
+  }
+
+  async updateProduct(productId: string, input: UpdateProductInput): Promise<Product> {
+    const idx = this.products.findIndex((p) => p.id === productId);
+    if (idx === -1) {
+      throw new CatalogError('NOT_FOUND', `Produto não encontrado: ${productId}`);
+    }
+    const current = this.products[idx];
+    const nextCategory = input.categoryId
+      ? this.categories.find((c) => c.id === input.categoryId)
+      : current.category;
+    if (!nextCategory) {
+      throw new CatalogError('VALIDATION_ERROR', `Categoria não encontrada: ${input.categoryId}`);
+    }
+
+    const variantUpdates = new Map((input.variants ?? []).map((v) => [v.id, v]));
+    const updated: Product = {
+      ...current,
+      title: input.title ?? current.title,
+      description: input.description ?? current.description,
+      status: input.status ?? current.status,
+      categoryId: input.categoryId ?? current.categoryId,
+      category: { id: nextCategory.id, name: nextCategory.name, slug: nextCategory.slug },
+      variants: current.variants.map((v) => {
+        const patch = variantUpdates.get(v.id);
+        return patch ? { ...v, ...patch } : v;
+      }),
+    };
+    this.products[idx] = updated;
+    return updated;
   }
 }

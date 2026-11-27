@@ -74,10 +74,37 @@ export interface CreateProductInput {
   variants: CreateProductVariantInput[];
 }
 
+export interface ListAdminProductsFilter {
+  search?: string;
+  status?: ProductStatus;
+  page: number;
+  pageSize: number;
+}
+
+export interface UpdateProductInput {
+  title?: string;
+  description?: string;
+  status?: ProductStatus;
+  categoryId?: string;
+  variants?: Array<{
+    id: string;
+    priceCents: number;
+    promoPriceCents?: number | null;
+    weightGrams: number;
+    heightCm: number;
+    widthCm: number;
+    lengthCm: number;
+    isActive: boolean;
+  }>;
+}
+
 export interface CatalogRepositoryPort {
   listActiveProducts(filter: ListProductsFilter): Promise<PaginatedResult<Product>>;
   findActiveProductBySlug(slug: string): Promise<Product | null>;
+  listAdminProducts(filter: ListAdminProductsFilter): Promise<PaginatedResult<Product>>;
+  findAdminProductById(productId: string): Promise<Product | null>;
   createProduct(input: CreateProductInput): Promise<Product>;
+  updateProduct(productId: string, input: UpdateProductInput): Promise<Product>;
   listActiveCategories(): Promise<Category[]>;
   createCategory(input: CreateCategoryInput): Promise<Category>;
   listAttributes(): Promise<Attribute[]>;
