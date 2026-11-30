@@ -45,15 +45,49 @@ export class PrismaCartRepository implements CartRepositoryPort {
     const existing = await this.findActiveCart(owner);
     if (existing) return existing;
 
-    const created = await this.prisma.cart.create({
-      data: {
-        sessionToken: owner.customerId ? null : owner.sessionToken ?? null,
-        customerId: owner.customerId ?? null,
-        status: 'ACTIVE',
-      },
-      include: { items: true },
-    });
-    return mapCart(created);
+    const sessionToken = owner.customerId ? null : (owner.sessionToken ?? null);
+
+    try {
+      const created = await this.prisma.cart.create({
+        data: {
+          sessionToken,
+          customerId: owner.customerId ?? null,
+          status: 'ACTIVE',
+        },
+        include: { items: true },
+      });
+      return mapCart(created);
+    } catch (error) {
+      const isUniqueViolation =
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        (error as { code?: string }).code === 'P2002';
+
+      if (!isUniqueViolation || !sessionToken) {
+        throw error;
+      }
+
+      // Concorrência: outra requisição pode ter acabado de criar o carrinho ativo
+      const concurrent = await this.findActiveCart(owner);
+      if (concurrent) return concurrent;
+
+      // Carrinho antigo (CONVERTED/MERGED) ainda segurava o sessionToken único
+      await this.prisma.cart.updateMany({
+        where: { sessionToken, status: { not: 'ACTIVE' } },
+        data: { sessionToken: null },
+      });
+
+      const retried = await this.prisma.cart.create({
+        data: {
+          sessionToken,
+          customerId: owner.customerId ?? null,
+          status: 'ACTIVE',
+        },
+        include: { items: true },
+      });
+      return mapCart(retried);
+    }
   }
 
   async upsertItemQuantity(
@@ -93,7 +127,7 @@ export class PrismaCartRepository implements CartRepositoryPort {
     return this.prisma.$transaction(async (tx) => {
       await tx.cart.update({
         where: { id: guestCartId },
-        data: { status: 'MERGED' },
+        data: { status: 'MERGED', sessionToken: null },
       });
 
       let customerCart = await tx.cart.findFirst({

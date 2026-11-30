@@ -30,7 +30,7 @@ export class PrismaOrderRepository implements OrderRepositoryPort {
 
       await tx.cart.update({
         where: { id: input.cartIdToConvert },
-        data: { status: 'CONVERTED' },
+        data: { status: 'CONVERTED', sessionToken: null },
       });
 
       return tx.order.create({

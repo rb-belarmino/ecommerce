@@ -4,7 +4,10 @@ import type { ShippingProviderPort } from '../ports/shipping-provider.port';
 export class MelhorEnvioAdapter implements ShippingProviderPort {
   public readonly providerName = 'MELHOR_ENVIO';
 
-  constructor(private readonly token = process.env.MELHOR_ENVIO_TOKEN) {}
+  constructor(
+    private readonly token = process.env.MELHOR_ENVIO_TOKEN,
+    private readonly sandbox = process.env.MELHOR_ENVIO_SANDBOX === 'true',
+  ) {}
 
   async calculateQuotes(input: {
     originPostalCode: string;
@@ -12,12 +15,17 @@ export class MelhorEnvioAdapter implements ShippingProviderPort {
     pkg: PackageDimensions;
   }): Promise<ShippingQuote[]> {
     if (this.token) {
-      const res = await fetch('https://melhorenvio.com.br/api/v2/me/shipment/calculate', {
+      const baseUrl = this.sandbox
+        ? 'https://sandbox.melhorenvio.com.br'
+        : 'https://melhorenvio.com.br';
+
+      const res = await fetch(`${baseUrl}/api/v2/me/shipment/calculate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
           Authorization: `Bearer ${this.token}`,
+          'User-Agent': 'EcommerceVariavel (suporte@lojavariavel.com)',
         },
         body: JSON.stringify({
           from: { postal_code: input.originPostalCode },
