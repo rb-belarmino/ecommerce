@@ -90,6 +90,12 @@ export interface UpdateProductInput {
   description?: string;
   status?: ProductStatus;
   categoryId?: string;
+  defaultImages?: Array<{
+    url: string;
+    altText?: string | null;
+    sortOrder: number;
+    isPrimary: boolean;
+  }>;
   variants?: Array<{
     id: string;
     priceCents: number;
@@ -109,6 +115,8 @@ export interface CatalogRepositoryPort {
   findAdminProductById(productId: string): Promise<Product | null>;
   createProduct(input: CreateProductInput): Promise<Product>;
   updateProduct(productId: string, input: UpdateProductInput): Promise<Product>;
+  hasActiveStockReservation(productId: string): Promise<boolean>;
+  deleteProduct(productId: string): Promise<void>;
   listActiveCategories(): Promise<Category[]>;
   createCategory(input: CreateCategoryInput): Promise<Category>;
   listAttributes(): Promise<Attribute[]>;

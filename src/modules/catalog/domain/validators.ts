@@ -33,8 +33,17 @@ export const createAttributeSchema = z.object({
     .min(1, 'Informe ao menos um valor de atributo'),
 });
 
-const imageInputSchema = z.object({
-  url: z.string().url('URL de imagem inválida'),
+const imageUrlSchema = z
+  .string()
+  .trim()
+  .min(1, 'Informe a URL ou caminho da imagem')
+  .refine(
+    (value) => value.startsWith('/') || /^https?:\/\/.+/i.test(value),
+    'URL de imagem inválida (use https://... ou /caminho/...)',
+  );
+
+export const imageInputSchema = z.object({
+  url: imageUrlSchema,
   altText: z.string().trim().nullable().optional(),
   sortOrder: z.number().int().min(0).default(0),
   isPrimary: z.boolean().default(false),

@@ -45,8 +45,20 @@ export async function POST(request: NextRequest) {
     const initialStockBySku = new Map<string, number>();
     if (Array.isArray(body.variants)) {
       for (const v of body.variants) {
-        if (v.sku && typeof v.initialStock === 'number' && v.initialStock > 0) {
-          initialStockBySku.set(v.sku, Math.trunc(v.initialStock));
+        if (v.initialStock !== undefined) {
+          if (
+            typeof v.initialStock !== 'number' ||
+            !Number.isInteger(v.initialStock) ||
+            v.initialStock < 0
+          ) {
+            return NextResponse.json(
+              { error: 'Estoque inicial deve ser um número inteiro maior ou igual a zero.' },
+              { status: 400 },
+            );
+          }
+          if (v.sku && v.initialStock > 0) {
+            initialStockBySku.set(v.sku, v.initialStock);
+          }
         }
       }
     }

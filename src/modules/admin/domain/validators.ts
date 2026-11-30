@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { imageInputSchema } from '@/modules/catalog/domain/validators';
 
 export const adminOrderTransitionSchema = z
   .object({
@@ -37,6 +38,7 @@ export const adminProductUpdateSchema = z.object({
   description: z.string().trim().min(1).optional(),
   status: z.enum(['DRAFT', 'ACTIVE', 'ARCHIVED']).optional(),
   categoryId: z.string().min(1).optional(),
+  defaultImages: z.array(imageInputSchema).optional(),
   variants: z
     .array(
       z.object({

@@ -320,6 +320,18 @@ export class InMemoryCatalogRepository implements CatalogRepositoryPort {
       status: input.status ?? current.status,
       categoryId: input.categoryId ?? current.categoryId,
       category: { id: nextCategory.id, name: nextCategory.name, slug: nextCategory.slug },
+      defaultImages:
+        input.defaultImages !== undefined
+          ? input.defaultImages.map((img, i) => ({
+              id: `img-${productId}-${i}`,
+              productId,
+              variantId: null,
+              url: img.url,
+              altText: img.altText ?? null,
+              sortOrder: img.sortOrder ?? i,
+              isPrimary: img.isPrimary ?? i === 0,
+            }))
+          : current.defaultImages,
       variants: current.variants.map((v) => {
         const patch = variantUpdates.get(v.id);
         return patch ? { ...v, ...patch } : v;
@@ -327,5 +339,27 @@ export class InMemoryCatalogRepository implements CatalogRepositoryPort {
     };
     this.products[idx] = updated;
     return updated;
+  }
+
+  private readonly activeReservedProductIds = new Set<string>();
+
+  setActiveReservationForProduct(productId: string, active: boolean): void {
+    if (active) {
+      this.activeReservedProductIds.add(productId);
+    } else {
+      this.activeReservedProductIds.delete(productId);
+    }
+  }
+
+  async hasActiveStockReservation(productId: string): Promise<boolean> {
+    return this.activeReservedProductIds.has(productId);
+  }
+
+  async deleteProduct(productId: string): Promise<void> {
+    const idx = this.products.findIndex((p) => p.id === productId);
+    if (idx === -1) {
+      throw new CatalogError('NOT_FOUND', `Produto não encontrado: ${productId}`);
+    }
+    this.products.splice(idx, 1);
   }
 }

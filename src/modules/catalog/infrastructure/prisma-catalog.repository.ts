@@ -405,6 +405,24 @@ export class PrismaCatalogRepository implements CatalogRepositoryPort {
         },
       });
 
+      if (input.defaultImages !== undefined) {
+        await tx.productImage.deleteMany({
+          where: { productId, variantId: null },
+        });
+        if (input.defaultImages.length > 0) {
+          await tx.productImage.createMany({
+            data: input.defaultImages.map((img, idx) => ({
+              productId,
+              variantId: null,
+              url: img.url,
+              altText: img.altText ?? null,
+              sortOrder: img.sortOrder ?? idx,
+              isPrimary: img.isPrimary ?? idx === 0,
+            })),
+          });
+        }
+      }
+
       if (input.variants && input.variants.length > 0) {
         for (const variant of input.variants) {
           await tx.productVariant.updateMany({
@@ -428,5 +446,21 @@ export class PrismaCatalogRepository implements CatalogRepositoryPort {
       throw new CatalogError('NOT_FOUND', `Produto não encontrado: ${productId}`);
     }
     return updated;
+  }
+
+  async hasActiveStockReservation(productId: string): Promise<boolean> {
+    const count = await this.prisma.stockReservationItem.count({
+      where: {
+        variant: { productId },
+        reservation: { status: 'ACTIVE' },
+      },
+    });
+    return count > 0;
+  }
+
+  async deleteProduct(productId: string): Promise<void> {
+    await this.prisma.product.delete({
+      where: { id: productId },
+    });
   }
 }

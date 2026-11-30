@@ -1,10 +1,15 @@
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ZodError } from 'zod';
 import { CreateAttributeUseCase } from '@/modules/catalog/application/create-attribute.use-case';
 import { CreateCategoryUseCase } from '@/modules/catalog/application/create-category.use-case';
 import { CreateProductUseCase } from '@/modules/catalog/application/create-product.use-case';
 import { CatalogError } from '@/modules/catalog/domain/errors';
+import { imageInputSchema } from '@/modules/catalog/domain/validators';
 import { InMemoryCatalogRepository } from '@/modules/catalog/infrastructure/in-memory-catalog.repository';
+import { LocalImageStorageAdapter } from '@/modules/catalog/infrastructure/local-image-storage.adapter';
 
 describe('CreateProductUseCase & catalog write rules', () => {
   async function setupBaseRepo() {
@@ -173,5 +178,41 @@ describe('CreateProductUseCase & catalog write rules', () => {
         ],
       }),
     ).rejects.toThrowError(ZodError);
+  });
+
+  it('aceita URLs https e caminhos relativos em imageInputSchema e rejeita formatos inválidos', () => {
+    expect(
+      imageInputSchema.parse({ url: 'https://example.com/foto.png', isPrimary: true }).url,
+    ).toBe('https://example.com/foto.png');
+    expect(imageInputSchema.parse({ url: '/uploads/products/abc.webp' }).url).toBe(
+      '/uploads/products/abc.webp',
+    );
+    expect(() => imageInputSchema.parse({ url: 'caminho-sem-barra.png' })).toThrowError(ZodError);
+  });
+
+  it('LocalImageStorageAdapter salva e remove apenas arquivos gerenciados em /uploads/products/', async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'local-img-test-'));
+    try {
+      const adapter = new LocalImageStorageAdapter(tmpDir);
+      const uploaded = await adapter.upload({
+        fileName: 'camiseta.png',
+        mimeType: 'image/png',
+        bytes: new Uint8Array([1, 2, 3, 4]),
+      });
+
+      expect(uploaded.url.startsWith('/uploads/products/')).toBe(true);
+      const savedName = path.basename(uploaded.url);
+      await expect(fs.stat(path.join(tmpDir, savedName))).resolves.toBeDefined();
+
+      // Ignora URL externa e ativo estático /images/
+      await adapter.delete('https://example.com/a.png');
+      await adapter.delete('/images/products/camiseta-azul.svg');
+
+      // Remove arquivo gerenciado
+      await adapter.delete(uploaded.url);
+      await expect(fs.stat(path.join(tmpDir, savedName))).rejects.toThrow();
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
   });
 });

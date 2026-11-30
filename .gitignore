@@ -12,6 +12,9 @@ build/
 # Testing & Coverage
 coverage/
 
+# Local Uploaded Assets
+public/uploads/
+
 # Environment
 .env
 .env*.local
