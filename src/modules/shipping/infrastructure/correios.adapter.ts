@@ -1,23 +1,130 @@
 import type { PackageDimensions, ShippingQuote } from '../domain/entities';
 import type { ShippingProviderPort } from '../ports/shipping-provider.port';
 
+const TOKEN_REFRESH_MARGIN_MS = 30 * 60 * 1000; // 30 minutos antes de expiraEm (evita HTTP 429)
+const FALLBACK_TOKEN_TTL_MS = 60 * 60 * 1000;
+
+export interface CorreiosAdapterConfig {
+  token?: string;
+  username?: string;
+  accessCode?: string;
+  cartaoPostagem?: string;
+  contrato?: string;
+}
+
+interface CachedCorreiosToken {
+  token: string;
+  expiresAtMs: number;
+}
+
 export class CorreiosAdapter implements ShippingProviderPort {
   public readonly providerName = 'CORREIOS';
 
-  constructor(private readonly token = process.env.CORREIOS_API_TOKEN) {}
+  private readonly staticToken?: string;
+  private readonly username?: string;
+  private readonly accessCode?: string;
+  private readonly cartaoPostagem?: string;
+  private readonly contrato?: string;
+
+  private cachedToken: CachedCorreiosToken | null = null;
+  private inFlightTokenRequest: Promise<string> | null = null;
+
+  constructor(config: CorreiosAdapterConfig = {}) {
+    this.staticToken = config.token ?? process.env.CORREIOS_API_TOKEN;
+    this.username = config.username ?? process.env.CORREIOS_USERNAME;
+    this.accessCode = config.accessCode ?? process.env.CORREIOS_ACCESS_CODE;
+    this.cartaoPostagem = config.cartaoPostagem ?? process.env.CORREIOS_CARTAO_POSTAGEM;
+    this.contrato = config.contrato ?? process.env.CORREIOS_CONTRATO;
+  }
+
+  private async resolveToken(): Promise<string | null> {
+    if (this.username && this.accessCode) {
+      return this.getOrRefreshToken();
+    }
+    return this.staticToken || null;
+  }
+
+  private isTokenValid(cached: CachedCorreiosToken | null): cached is CachedCorreiosToken {
+    if (!cached) return false;
+    return Date.now() < cached.expiresAtMs - TOKEN_REFRESH_MARGIN_MS;
+  }
+
+  private async getOrRefreshToken(): Promise<string> {
+    if (this.isTokenValid(this.cachedToken)) {
+      return this.cachedToken.token;
+    }
+
+    if (this.inFlightTokenRequest) {
+      return this.inFlightTokenRequest;
+    }
+
+    this.inFlightTokenRequest = this.fetchNewToken().finally(() => {
+      this.inFlightTokenRequest = null;
+    });
+
+    return this.inFlightTokenRequest;
+  }
+
+  private async fetchNewToken(): Promise<string> {
+    const credentials = Buffer.from(`${this.username}:${this.accessCode}`).toString('base64');
+
+    let url = 'https://api.correios.com.br/token/v1/autentica';
+    let body: string | undefined;
+
+    if (this.cartaoPostagem) {
+      url = 'https://api.correios.com.br/token/v1/autentica/cartaopostagem';
+      body = JSON.stringify({
+        numero: this.cartaoPostagem,
+        ...(this.contrato ? { contrato: this.contrato } : {}),
+      });
+    } else if (this.contrato) {
+      url = 'https://api.correios.com.br/token/v1/autentica/contrato';
+      body = JSON.stringify({ numero: this.contrato });
+    }
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Basic ${credentials}`,
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      ...(body ? { body } : {}),
+      signal: AbortSignal.timeout(4000),
+    });
+
+    if (!res.ok) {
+      throw new Error(`Correios Token API HTTP ${res.status}`);
+    }
+
+    const data = (await res.json()) as { token?: string; expiraEm?: string };
+    if (!data.token) {
+      throw new Error('Correios Token API não retornou token.');
+    }
+
+    const parsedExp = data.expiraEm ? Date.parse(data.expiraEm) : Number.NaN;
+    const expiresAtMs = Number.isFinite(parsedExp)
+      ? parsedExp
+      : Date.now() + FALLBACK_TOKEN_TTL_MS;
+
+    this.cachedToken = { token: data.token, expiresAtMs };
+    return data.token;
+  }
 
   async calculateQuotes(input: {
     originPostalCode: string;
     destinationPostalCode: string;
     pkg: PackageDimensions;
   }): Promise<ShippingQuote[]> {
-    if (this.token) {
-      // Integração direta com API CWS Correios quando token estiver configurado
+    const token = await this.resolveToken();
+
+    if (token) {
+      // Integração direta com API CWS Correios quando credenciais ou token estiverem configurados
       const res = await fetch('https://api.correios.com.br/preco/v1/nacional', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${this.token}`,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           cepOrigem: input.originPostalCode,
